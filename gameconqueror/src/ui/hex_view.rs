@@ -4,12 +4,12 @@
 
 use ratatui::Frame;
 use ratatui::layout::{Constraint, Rect};
-use ratatui::style::{Modifier, Style};
+use ratatui::style::Style;
 use ratatui::text::{Line, Span};
-use ratatui::widgets::{Block, Borders, Cell, Row, Table};
+use ratatui::widgets::{Cell, Row};
+use scanmem_tui_ui::molecules::{panel, table};
 
 use crate::app::AppState;
-use crate::ui::panel_border_style;
 use crate::ui::theme::theme;
 
 /// Bytes shown per row; also the byte distance `ui/keymap.rs` moves the cursor on `Up`/`Down`.
@@ -70,17 +70,12 @@ pub fn render(frame: &mut Frame, area: Rect, state: &AppState, focused: bool) {
         Constraint::Length((BYTES_PER_ROW * 3) as u16),
         Constraint::Length(BYTES_PER_ROW as u16),
     ];
-    let table = Table::new(rows, widths)
-        .header(
-            Row::new(["Offset", "Hex", "ASCII"])
-                .style(Style::default().add_modifier(Modifier::BOLD)),
-        )
-        .block(
-            Block::default()
-                .borders(Borders::ALL)
-                .border_style(panel_border_style(focused))
-                .title(title(state)),
-        );
+    let table = table::table(
+        ["Offset", "Hex", "ASCII"],
+        rows,
+        widths,
+        panel::block(title(state), focused, theme()),
+    );
 
     frame.render_widget(table, area);
 }

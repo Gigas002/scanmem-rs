@@ -85,3 +85,15 @@ scan take no value) and had drifted: gameconqueror called two numbers an invalid
 **Alternatives**: moving the whole scan loop with its threads (gameconqueror runs scans on a
 thread, scanmem inline; nothing left to share past the expression).
 
+### `scanmem-tui-ui`: the theme moves, its loading stays
+
+**Decision** (2026-12-06): the design system crate owns `Theme` (its fields, defaults, the
+monochrome form for `NO_COLOR`, the focused border) and the pieces every panel repeated:
+centring a popup, a field with its cursor, a progress ratio, a panel's block, a table with
+a bold header, the status bar, a dialog and a gauge. gameconqueror keeps reading
+`theme.toml`'s colour strings into a `Theme`, deciding whether colour is on, and the
+labels and titles, which name its panels and scanmem's types. **Why**: the look in one
+place, testable without the app; the crate never sees libscanmem or the config format.
+**Alternatives**: parsing colours in the design system (it would then own a file format's
+errors, which `config.toml` reports with the key's name).
+

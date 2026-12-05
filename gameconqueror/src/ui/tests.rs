@@ -57,24 +57,6 @@ fn scan_panel_renders_without_panicking() {
 }
 
 #[test]
-fn scan_panel_progress_ratio_guards_against_a_zero_total() {
-    assert_eq!(scan_panel::progress_ratio(0, 0), 0.0);
-}
-
-#[test]
-fn scan_panel_progress_ratio_computes_the_fraction_done() {
-    assert_eq!(scan_panel::progress_ratio(25, 100), 0.25);
-    assert_eq!(scan_panel::progress_ratio(100, 100), 1.0);
-}
-
-#[test]
-fn scan_panel_progress_ratio_clamps_above_the_total() {
-    // Defensive: `Gauge::ratio` panics outside `[0.0, 1.0]`, so this must hold even if `done`
-    // ever ends up ahead of `total` (e.g. a future change to how they're accumulated).
-    assert_eq!(scan_panel::progress_ratio(150, 100), 1.0);
-}
-
-#[test]
 fn match_view_renders_without_panicking() {
     let backend = TestBackend::new(60, 10);
     let mut terminal = Terminal::new(backend).unwrap();
@@ -836,7 +818,7 @@ fn theme_resolve_applies_file_overrides_over_the_defaults() {
     // this test process's stdout happens to be a real terminal (`resolve` itself checks that live
     // via `color_enabled`).
     let resolved =
-        theme::Theme::resolve_with_color(Some(&file), true).expect("valid colors should resolve");
+        theme::resolve_with_color(Some(&file), true).expect("valid colors should resolve");
 
     assert_eq!(resolved.focused_border.fg, Some(Color::Magenta));
     assert_eq!(
@@ -859,7 +841,7 @@ fn theme_resolve_rejects_an_invalid_color() {
         ..FileTheme::default()
     };
 
-    let err = theme::Theme::resolve_with_color(Some(&file), true)
+    let err = theme::resolve_with_color(Some(&file), true)
         .expect_err("an invalid color must be rejected");
     assert!(err.to_string().contains("focused-border"));
 }
@@ -867,14 +849,14 @@ fn theme_resolve_rejects_an_invalid_color() {
 #[test]
 #[cfg(feature = "config")]
 fn theme_resolve_with_no_file_and_color_returns_defaults() {
-    let resolved = theme::Theme::resolve_with_color(None, true).expect("no file is always valid");
+    let resolved = theme::resolve_with_color(None, true).expect("no file is always valid");
     assert_eq!(resolved, theme::Theme::default());
 }
 
 #[test]
 #[cfg(feature = "config")]
 fn theme_resolve_without_color_strips_every_color_but_keeps_modifiers() {
-    let resolved = theme::Theme::resolve_with_color(None, false).expect("always valid");
+    let resolved = theme::resolve_with_color(None, false).expect("always valid");
 
     assert_eq!(resolved.focused_border.fg, None);
     assert_eq!(resolved.status_bar.fg, None);
@@ -913,10 +895,10 @@ fn theme_resolve_without_color_strips_every_color_but_keeps_modifiers() {
 #[test]
 #[cfg(not(feature = "config"))]
 fn theme_resolve_with_color_true_and_false_without_config_feature() {
-    let colored = theme::Theme::resolve_with_color(true);
+    let colored = theme::resolve_with_color(true);
     assert_eq!(colored, theme::Theme::default());
 
-    let plain = theme::Theme::resolve_with_color(false);
+    let plain = theme::resolve_with_color(false);
     assert_eq!(plain.focused_border.fg, None);
 }
 
@@ -925,9 +907,9 @@ fn theme_resolve_does_not_panic_regardless_of_the_live_terminal_state() {
     // Smoke test for the real entry point (env/terminal-dependent, so no color assertions here —
     // see the `_with_color` tests above for deterministic coverage of both branches).
     #[cfg(feature = "config")]
-    theme::Theme::resolve(None).expect("no file is always valid");
+    theme::resolve(None).expect("no file is always valid");
     #[cfg(not(feature = "config"))]
-    theme::Theme::resolve().expect("always valid");
+    theme::resolve().expect("always valid");
 }
 
 #[test]

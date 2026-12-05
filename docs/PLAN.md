@@ -63,7 +63,7 @@ numbers where one is expected.
 - [x] 1.2 Workspace lints; public items documented; module folders with sibling tests;
       crate READMEs.
 - [x] 1.3 `scanmem-app`: the scan expression; scanmem and gameconqueror build theirs with it.
-- [ ] 1.4 `scanmem-tui-ui`: the theme, atoms and molecules, each tested on its own;
+- [x] 1.4 `scanmem-tui-ui`: the theme, atoms and molecules, each tested on its own;
       gameconqueror draws with it. Done when the frames are identical.
 - [ ] 1.5 gameconqueror: the loop with its ports in `ui/`, `screens/scanner` as state +
       view model + view, `widgets/`, the fakes. Done when the frames and logs are identical.
@@ -77,3 +77,6 @@ numbers where one is expected.
   target and one test's `raise`); every public item documented; crate READMEs.
 - 1.3: `scanmem-app::scan::expr`; scanmem's messages unchanged (20 scan lines, old vs new
   binary), gameconqueror's goldens identical at 3 levels; one gameconqueror message fixed.
+- 1.4: `scanmem-tui-ui` (the theme with its monochrome form; popup, input and progress
+  atoms; panel, table, status bar, dialog and gauge molecules; 12 tests); every panel draws
+  with it; goldens identical at 3 levels.

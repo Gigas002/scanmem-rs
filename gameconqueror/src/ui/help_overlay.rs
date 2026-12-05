@@ -5,16 +5,17 @@
 use std::collections::HashSet;
 
 use ratatui::Frame;
-use ratatui::layout::{Constraint, Rect};
-use ratatui::style::{Modifier, Style};
-use ratatui::widgets::{Block, Borders, Cell, Clear, Row, Table};
+use ratatui::layout::Constraint;
+use ratatui::widgets::{Block, Borders, Cell, Clear, Row};
+use scanmem_tui_ui::atoms::popup;
+use scanmem_tui_ui::molecules::table;
 
 use crate::app::Focus;
 use crate::ui::keymap;
 
 /// Renders the help overlay for `focus`, centered within `frame`'s full area.
 pub fn render(frame: &mut Frame, focus: Focus) {
-    let area = centered_rect(frame.area(), 70, 80);
+    let area = popup::centered_pct(frame.area(), 70, 80);
 
     let rows: Vec<Row> = entries(focus)
         .into_iter()
@@ -22,13 +23,14 @@ pub fn render(frame: &mut Frame, focus: Focus) {
         .collect();
 
     let widths = [Constraint::Length(12), Constraint::Min(0)];
-    let table = Table::new(rows, widths)
-        .header(Row::new(["Key", "Action"]).style(Style::default().add_modifier(Modifier::BOLD)))
-        .block(
-            Block::default()
-                .borders(Borders::ALL)
-                .title(format!("Help — {focus} (Esc to close)")),
-        );
+    let table = table::table(
+        ["Key", "Action"],
+        rows,
+        widths,
+        Block::default()
+            .borders(Borders::ALL)
+            .title(format!("Help — {focus} (Esc to close)")),
+    );
 
     frame.render_widget(Clear, area);
     frame.render_widget(table, area);
@@ -54,13 +56,4 @@ fn entries(focus: Focus) -> Vec<(&'static str, &'static str)> {
         )
         .filter(|entry| seen.insert(*entry))
         .collect()
-}
-
-/// A `width_pct`/`height_pct`-sized `Rect` centered within `area`.
-fn centered_rect(area: Rect, width_pct: u16, height_pct: u16) -> Rect {
-    let width = area.width * width_pct / 100;
-    let height = area.height * height_pct / 100;
-    let x = area.x + (area.width.saturating_sub(width)) / 2;
-    let y = area.y + (area.height.saturating_sub(height)) / 2;
-    Rect::new(x, y, width, height)
 }

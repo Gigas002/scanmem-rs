@@ -4,11 +4,11 @@
 
 use ratatui::Frame;
 use ratatui::layout::{Constraint, Rect};
-use ratatui::style::{Modifier, Style};
-use ratatui::widgets::{Block, Borders, Cell, Row, Table, TableState};
+use ratatui::style::Style;
+use ratatui::widgets::{Cell, Row, TableState};
+use scanmem_tui_ui::molecules::{panel, table};
 
 use crate::app::{AppState, MatchSortColumn};
-use crate::ui::panel_border_style;
 use crate::ui::theme::theme;
 
 /// Renders the match table into `area`: one row per recorded match passing the current filter,
@@ -40,15 +40,13 @@ pub fn render(frame: &mut Frame, area: Rect, state: &AppState, focused: bool) {
     });
 
     let widths = [Constraint::Length(18), Constraint::Min(0)];
-    let table = Table::new(rows, widths)
-        .header(Row::new(["Address", "Value"]).style(Style::default().add_modifier(Modifier::BOLD)))
-        .row_highlight_style(theme().selection)
-        .block(
-            Block::default()
-                .borders(Borders::ALL)
-                .border_style(panel_border_style(focused))
-                .title(title(state)),
-        );
+    let table = table::table(
+        ["Address", "Value"],
+        rows,
+        widths,
+        panel::block(title(state), focused, theme()),
+    )
+    .row_highlight_style(theme().selection);
 
     let mut table_state = TableState::default();
     if !matches.is_empty() {

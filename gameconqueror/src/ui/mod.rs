@@ -26,22 +26,9 @@ use ratatui::crossterm::execute;
 use ratatui::crossterm::terminal::{
     EnterAlternateScreen, LeaveAlternateScreen, disable_raw_mode, enable_raw_mode,
 };
-use ratatui::style::Style;
 
 use crate::app::{AppState, Msg};
 use crate::settings::Settings;
-
-/// The border style every panel renderer applies to its `Block`: [`theme::theme`]'s
-/// `focused_border` when `focused` (the grid's currently focused tile, or the sole panel shown
-/// while expanded), plain otherwise — the only visual cue distinguishing panels in the
-/// always-visible grid `ui/layout.rs` renders.
-pub(crate) fn panel_border_style(focused: bool) -> Style {
-    if focused {
-        theme::theme().focused_border
-    } else {
-        Style::default()
-    }
-}
 
 /// Enters raw mode + the alternate screen on construction, restores the terminal on drop —
 /// covers both clean exits and unwinding panics without leaving the terminal broken.
@@ -83,9 +70,9 @@ pub fn run(state: &mut AppState, settings: &Settings) -> ExitCode {
     crate::app::update(state, Msg::RefreshProcessList);
 
     #[cfg(feature = "config")]
-    let resolved_theme = theme::Theme::resolve(Some(&settings.theme));
+    let resolved_theme = theme::resolve(Some(&settings.theme));
     #[cfg(not(feature = "config"))]
-    let resolved_theme = theme::Theme::resolve();
+    let resolved_theme = theme::resolve();
     match resolved_theme {
         Ok(resolved) => theme::init(resolved),
         Err(err) => {

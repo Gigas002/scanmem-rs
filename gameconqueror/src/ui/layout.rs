@@ -4,7 +4,10 @@ use ratatui::Frame;
 use ratatui::layout::{Constraint, Layout, Rect};
 use ratatui::widgets::Paragraph;
 #[cfg(feature = "cheat-list")]
-use ratatui::widgets::{Block, Borders, Clear};
+use scanmem_tui_ui::atoms::popup;
+#[cfg(feature = "cheat-list")]
+use scanmem_tui_ui::molecules::dialog::Dialog;
+use scanmem_tui_ui::molecules::status_bar as bar;
 
 #[cfg(feature = "cheat-list")]
 use crate::app::PathPromptKind;
@@ -129,7 +132,7 @@ fn status_bar(state: &AppState) -> Paragraph<'_> {
         }
     }
 
-    Paragraph::new(text).style(style)
+    bar::status_bar(text, style)
 }
 
 /// Renders a small centered modal prompting for the path a cheat-list save/load should use.
@@ -139,22 +142,12 @@ fn render_path_prompt(frame: &mut Frame, prompt: PathPromptKind, input: &str) {
         PathPromptKind::Save => "Save cheat list — path (Enter: confirm, Esc: cancel)",
         PathPromptKind::Load => "Load cheat list — path (Enter: confirm, Esc: cancel)",
     };
-    let area = centered_rect(frame.area(), 60, 3);
-
-    frame.render_widget(Clear, area);
-    frame.render_widget(
-        Paragraph::new(format!("{input}_"))
-            .block(Block::default().borders(Borders::ALL).title(title)),
-        area,
-    );
-}
-
-/// A `width_pct`-wide, `height`-tall `Rect` centered within `area`.
-#[cfg(feature = "cheat-list")]
-fn centered_rect(area: Rect, width_pct: u16, height: u16) -> Rect {
-    let width = area.width * width_pct / 100;
-    let height = height.min(area.height);
-    let x = area.x + (area.width.saturating_sub(width)) / 2;
-    let y = area.y + (area.height.saturating_sub(height)) / 2;
-    Rect::new(x, y, width, height)
+    let area = popup::centered(frame.area(), 60, 3);
+    Dialog {
+        title,
+        text: format!("{input}_"),
+        style: ratatui::style::Style::default(),
+        wrap: false,
+    }
+    .render(area, frame.buffer_mut());
 }

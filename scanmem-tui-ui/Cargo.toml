@@ -1,0 +1,15 @@
+[package]
+name = "scanmem-tui-ui"
+version.workspace = true
+edition.workspace = true
+license = "GPL-3.0-or-later"
+description = "gameconqueror's terminal design system: tokens, atoms, molecules; no scanning logic"
+keywords.workspace = true
+repository.workspace = true
+readme = "README.md"
+
+[lints]
+workspace = true
+
+[dependencies]
+ratatui = { version = "0.30", default-features = false }

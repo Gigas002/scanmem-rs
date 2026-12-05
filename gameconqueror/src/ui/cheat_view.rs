@@ -4,11 +4,11 @@
 
 use ratatui::Frame;
 use ratatui::layout::{Constraint, Rect};
-use ratatui::style::{Modifier, Style};
-use ratatui::widgets::{Block, Borders, Cell, Row, Table, TableState};
+use ratatui::style::Style;
+use ratatui::widgets::{Cell, Row, TableState};
+use scanmem_tui_ui::molecules::{panel, table};
 
 use crate::app::AppState;
-use crate::ui::panel_border_style;
 use crate::ui::theme::theme;
 
 /// Renders the cheat table into `area`: one row per recorded cheat, with the selected row
@@ -38,18 +38,13 @@ pub fn render(frame: &mut Frame, area: Rect, state: &AppState, focused: bool) {
         Constraint::Length(16),
         Constraint::Length(7),
     ];
-    let table = Table::new(rows, widths)
-        .header(
-            Row::new(["Address", "Description", "Value", "Frozen"])
-                .style(Style::default().add_modifier(Modifier::BOLD)),
-        )
-        .row_highlight_style(theme().selection)
-        .block(
-            Block::default()
-                .borders(Borders::ALL)
-                .border_style(panel_border_style(focused))
-                .title(title(state)),
-        );
+    let table = table::table(
+        ["Address", "Description", "Value", "Frozen"],
+        rows,
+        widths,
+        panel::block(title(state), focused, theme()),
+    )
+    .row_highlight_style(theme().selection);
 
     let mut table_state = TableState::default();
     if !cheats.is_empty() {

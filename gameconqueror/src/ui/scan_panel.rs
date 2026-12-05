@@ -5,10 +5,11 @@
 use libscanmem::scanroutines::{MatchType, ScanDataType};
 use ratatui::Frame;
 use ratatui::layout::Rect;
-use ratatui::widgets::{Block, Borders, Gauge, Paragraph};
+use ratatui::widgets::Paragraph;
+use scanmem_tui_ui::atoms::input;
+use scanmem_tui_ui::molecules::{gauge, panel};
 
 use crate::app::AppState;
-use crate::ui::panel_border_style;
 use crate::ui::theme::theme;
 
 /// Renders the Scan Panel into `area`. While a scan/refresh is running on a background thread
@@ -23,11 +24,7 @@ pub fn render(frame: &mut Frame, area: Rect, state: &AppState, focused: bool) {
         return;
     }
 
-    let input = if state.search_active() {
-        format!("{}_", state.scan_input())
-    } else {
-        state.scan_input().to_owned()
-    };
+    let input = input::with_cursor(state.scan_input(), state.search_active());
 
     let text = format!(
         "Type: {}    Match: {}    Value: {input}",
@@ -35,40 +32,19 @@ pub fn render(frame: &mut Frame, area: Rect, state: &AppState, focused: bool) {
         match_type_label(state.scan_match_type()),
     );
 
-    let block = Block::default()
-        .borders(Borders::ALL)
-        .border_style(panel_border_style(focused))
-        .title("Scan Panel — t: type, m: match, /: value, s: scan, n: new scan, r: refresh");
+    let block = panel::block(
+        "Scan Panel — t: type, m: match, /: value, s: scan, n: new scan, r: refresh",
+        focused,
+        theme(),
+    );
 
     frame.render_widget(Paragraph::new(text).block(block), area);
 }
 
 /// Renders a `done`/`total`-byte progress gauge.
 fn render_progress(frame: &mut Frame, area: Rect, done: usize, total: usize, focused: bool) {
-    let ratio = progress_ratio(done, total);
-
-    let block = Block::default()
-        .borders(Borders::ALL)
-        .border_style(panel_border_style(focused))
-        .title("Scan Panel — scanning… (Esc: cancel)");
-    let gauge = Gauge::default()
-        .block(block)
-        .gauge_style(theme().scan_progress)
-        .ratio(ratio)
-        .label(format!("{done}/{total} bytes ({:.0}%)", ratio * 100.0));
-
-    frame.render_widget(gauge, area);
-}
-
-/// `done / total`, clamped to `[0.0, 1.0]` and guarded against `total == 0` (briefly true right
-/// as a scan starts, before the background thread has read `/proc/<pid>/maps` and called
-/// [`libscanmem::interrupt::ScanProgress::reset`]) — `Gauge::ratio` panics outside `[0.0, 1.0]`.
-pub(super) fn progress_ratio(done: usize, total: usize) -> f64 {
-    if total == 0 {
-        0.0
-    } else {
-        (done as f64 / total as f64).min(1.0)
-    }
+    let block = panel::block("Scan Panel — scanning… (Esc: cancel)", focused, theme());
+    frame.render_widget(gauge::gauge(block, done, total, "bytes", theme()), area);
 }
 
 fn data_type_label(data_type: ScanDataType) -> &'static str {
