@@ -14,6 +14,7 @@ workspace = true
 clap = { version = "4", features = ["derive"] }
 libc = "0.2"
 libscanmem = { path = "../libscanmem", version = "0.2.0" }
+scanmem-app = { path = "../scanmem-app", version = "0.2.0" }
 ratatui = { version = "0.30", optional = true }
 rustix = { version = "1", features = ["process"] }
 serde = { version = "1", features = ["derive"], optional = true }

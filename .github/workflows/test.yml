@@ -42,7 +42,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        package: [libscanmem, scanmem, gameconqueror]
+        package: [libscanmem, scanmem-app, scanmem, gameconqueror]
 
     name: codecov (${{ matrix.package }})
     runs-on: ubuntu-latest

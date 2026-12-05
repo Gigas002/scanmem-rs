@@ -12,8 +12,8 @@ permissions:
 env:
   CARGO_TERM_COLOR: always
   BINARY_CRATES: '["scanmem", "gameconqueror"]'
-  # libscanmem must publish before scanmem/gameconqueror, which depend on it
-  PUBLISH_CRATES: '["libscanmem", "scanmem", "gameconqueror"]'
+  # libscanmem, then scanmem-app, must publish before scanmem/gameconqueror, which depend on them
+  PUBLISH_CRATES: '["libscanmem", "scanmem-app", "scanmem", "gameconqueror"]'
 
 jobs:
   configure:

@@ -18,10 +18,12 @@ use std::thread;
 
 use libscanmem::error::ScanmemError;
 use libscanmem::scanroutines::{MatchType, ScanDataType};
-use libscanmem::session::{ScanCriterion, ScanExpr, ScanStats, Session};
+use libscanmem::session::{ScanExpr, ScanStats, Session};
+#[cfg(feature = "cheat-list")]
+use libscanmem::value;
 #[cfg(any(feature = "cheat-list", feature = "hex-view"))]
 use libscanmem::value::Value;
-use libscanmem::value::{self, UserValue};
+use scanmem_app::scan::{self, ExprError};
 
 pub use focus::{Direction, Focus};
 pub use msg::Msg;
@@ -821,76 +823,24 @@ fn update_match_change_tracking(state: &mut AppState) {
     state.match_previous_values = current;
 }
 
-/// Builds a `ScanExpr` from the Scan Panel's current data type/match type/free-text input,
-/// mirroring `scanmem`'s REPL `scan` grammar but reading from already-stored `AppState` fields
-/// instead of splitting a command line into tokens.
+/// Builds a `ScanExpr` from the Scan Panel's current data type, match type and free-text
+/// input (scanmem-app's use case, which scanmem's `scan` command shares), in the panel's words.
 fn build_scan_expr(state: &AppState) -> Result<ScanExpr, String> {
-    let data_type = state.scan_data_type;
-    let match_type = state.scan_match_type;
-    let input = state.scan_input.trim();
-
-    if matches!(data_type, ScanDataType::ByteArray | ScanDataType::String) {
-        if match_type != MatchType::EqualTo {
-            return Err("byte/string scans only support the equal-to match type".to_owned());
+    scan::expr(
+        state.scan_data_type,
+        state.scan_match_type,
+        &state.scan_input,
+    )
+    .map_err(|err| match err {
+        ExprError::OnlyEqualTo => {
+            "byte/string scans only support the equal-to match type".to_owned()
         }
-        let criterion = if data_type == ScanDataType::ByteArray {
-            let pattern =
-                value::parse_bytearray(input.split_whitespace()).map_err(|err| err.to_string())?;
-            ScanCriterion::Value(UserValue::Bytes(pattern))
-        } else if input.is_empty() {
-            return Err("string scan requires a value".to_owned());
-        } else {
-            ScanCriterion::Value(value::parse_string(input))
-        };
-        return Ok(ScanExpr {
-            data_type,
-            match_type,
-            criterion,
-        });
-    }
-
-    let criterion = match match_type {
-        MatchType::Any
-        | MatchType::Update
-        | MatchType::NotChanged
-        | MatchType::Changed
-        | MatchType::Increased
-        | MatchType::Decreased => {
-            if input.is_empty() {
-                ScanCriterion::None
-            } else {
-                return Err("this match type takes no value".to_owned());
-            }
-        }
-        MatchType::Range => {
-            let mut tokens = input.split_whitespace();
-            match (tokens.next(), tokens.next(), tokens.next()) {
-                (Some(low), Some(high), None) => ScanCriterion::Range(
-                    value::parse_number(low).map_err(|err| err.to_string())?,
-                    value::parse_number(high).map_err(|err| err.to_string())?,
-                ),
-                _ => return Err("range match requires a low and high bound".to_owned()),
-            }
-        }
-        MatchType::EqualTo
-        | MatchType::NotEqualTo
-        | MatchType::GreaterThan
-        | MatchType::LessThan
-        | MatchType::IncreasedBy
-        | MatchType::DecreasedBy => {
-            if input.is_empty() {
-                return Err("this match type requires a value".to_owned());
-            }
-            ScanCriterion::Value(UserValue::Number(
-                value::parse_number(input).map_err(|err| err.to_string())?,
-            ))
-        }
-    };
-
-    Ok(ScanExpr {
-        data_type,
-        match_type,
-        criterion,
+        ExprError::MissingString => "string scan requires a value".to_owned(),
+        ExprError::NoValueExpected => "this match type takes no value".to_owned(),
+        ExprError::RangeBounds => "range match requires a low and high bound".to_owned(),
+        ExprError::MissingValue => "this match type requires a value".to_owned(),
+        ExprError::TooManyValues => "this match type takes a single value".to_owned(),
+        ExprError::Value(err) => err.to_string(),
     })
 }
 

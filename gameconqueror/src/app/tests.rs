@@ -555,6 +555,18 @@ fn run_scan_without_a_value_reports_an_error_even_without_a_session() {
 }
 
 #[test]
+fn run_scan_with_two_numbers_where_one_is_needed_says_so() {
+    let mut state = AppState::default();
+    update(&mut state, Msg::SetScanInput("1 2".to_owned()));
+
+    update(&mut state, Msg::RunScan);
+
+    let status = state.status().expect("expected a status message");
+    assert_eq!(status.level, StatusLevel::Error);
+    assert_eq!(status.text, "this match type takes a single value");
+}
+
+#[test]
 fn run_scan_range_without_two_values_reports_an_error() {
     let mut state = AppState::default();
     for _ in 0..4 {

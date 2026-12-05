@@ -24,7 +24,7 @@ flowchart TD
         scanmem_tui_ui[scanmem-tui-ui: planned]
     end
     subgraph l2 [Use cases]
-        scanmem_app[scanmem-app: planned]
+        scanmem_app[scanmem-app]
     end
     subgraph l3 [Domain and its IO]
         libscanmem[libscanmem]
@@ -68,7 +68,7 @@ flowchart TD
 | Crate | Layer | Owns | Never |
 | ----- | ----- | ---- | ----- |
 | `libscanmem` | Domain and its IO | Attaching to a process, its memory maps, scanning and matching values, reading and writing memory, sessions | the terminal, argument parsing |
-| `scanmem-app` (planned) | Use cases | The use cases scanmem and gameconqueror share (a scan from attach to write, over libscanmem), so neither copies the other | drawing, argument parsing |
+| `scanmem-app` | Use cases | What scanmem and gameconqueror compute the same way from what the user typed (today the scan expression), so neither copies the other; each keeps its own words | drawing, argument parsing |
 | `scanmem-tui-ui` (planned) | Design system | The terminal's look: `tokens/` (the theme), `atoms/`, `molecules/`, from plain values | domain types; it never depends on a workspace crate |
 | `scanmem` | Frontend | The interactive CLI: cli, settings, logger, commands | scanning logic |
 | `gameconqueror` | Frontend | The terminal UI: cli, config, settings, logger, screens (state, view model, view) and widgets (today `ui/`, `theme/`) | scanning logic |

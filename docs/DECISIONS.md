@@ -72,3 +72,16 @@ crate follows; `forbid` cannot be lifted where the platform needs it, and those 
 no safe form in std or rustix. **Alternatives**: no workspace lint for unsafe code (nothing
 stops it spreading).
 
+### `scanmem-app` holds the scan expression; the words stay in each frontend
+
+**Decision** (2026-12-06): `scanmem-app::scan::expr(data_type, match_type, value)` turns
+the value text into a `ScanExpr` for both frontends; it returns an `ExprError` and each
+frontend says it in its own words (scanmem's `ParseError`, gameconqueror's status line).
+The vocabularies (scanmem's `i32`/`=` tokens, gameconqueror's cycling panel and
+`config.toml` names) stay in the frontends, and so do attaching and writing, which are
+already one `Session` call each. **Why**: the two frontends had each written the same
+rules (bytes and strings only equal-to, ranges need two bounds, comparisons with the last
+scan take no value) and had drifted: gameconqueror called two numbers an invalid number.
+**Alternatives**: moving the whole scan loop with its threads (gameconqueror runs scans on a
+thread, scanmem inline; nothing left to share past the expression).
+
