@@ -67,7 +67,7 @@ numbers where one is expected.
       gameconqueror draws with it. Done when the frames are identical.
 - [x] 1.5 gameconqueror: the loop with its ports in `ui/`, `screens/scanner` as state +
       view model + view, `widgets/`, the fakes. Done when the frames and logs are identical.
-- [ ] 1.6 The template's scripts and the `crates` gate in CI; AGENTS.md's commands; §0's
+- [x] 1.6 The template's scripts and the `crates` gate in CI; AGENTS.md's commands; §0's
       Migration pending emptied.
 
 ## Progress
@@ -84,3 +84,5 @@ numbers where one is expected.
   `ui::run` over `Terminal` and `Clock` ports with fakes in `testing.rs`, start-up and the
   real ports in `app::tui`; the theme is passed down instead of a global. Goldens identical
   at 3 levels; pty check old vs new binary.
+- 1.6: `scripts/` from the template, the `crates` job in lint.yml, release binaries
+  stripped; §0's Migration pending emptied; AGENTS.md's commands.
