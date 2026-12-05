@@ -11,7 +11,8 @@ All notable changes to this project will be documented in this file.
   `scan` command and gameconqueror's scan panel build their scan from the same code, the
   new `scanmem-app` crate.
 - gameconqueror draws with a design system crate, `scanmem-tui-ui` (theme, atoms,
-  molecules); what it shows is unchanged.
+  molecules), and its code is a screen, widgets and a loop over a terminal and a clock;
+  what it shows is unchanged.
 - Dependencies updated within their versions; dependabot groups its updates into one
   weekly pull request.
 - First scans are much faster and use far less memory: on a 256 MiB target, an `i32`

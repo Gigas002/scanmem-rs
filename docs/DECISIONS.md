@@ -97,3 +97,20 @@ place, testable without the app; the crate never sees libscanmem or the config f
 **Alternatives**: parsing colours in the design system (it would then own a file format's
 errors, which `config.toml` reports with the key's name).
 
+### gameconqueror: a screen, widgets, and a loop over a terminal and a clock
+
+**Decision** (2026-12-06): `app/` (state, messages, `update`) becomes `screens/scanner`
+(`ScannerScreen`, formerly `AppState`), with the key handling in its `keys/`, a view model
+of widget props and a view; each panel, the status bar and the overlays are widgets in
+`widgets/`. `ui::run` drives the screen over two ports, `Terminal` (draw, next key within a
+timeout) and `Clock`; the real ones (crossterm, the system clock), the panic hook and the
+theme's resolution are start-up, in `app::tui`. The resolved theme is handed to the
+terminal and down to each widget instead of living in a process-wide `OnceLock`. **Why**:
+the loop's timing (ticks, the wait for a key) is tested with a scripted terminal and a fake
+clock instead of not at all; widgets are tested from plain props. Scans, attaching and
+writing stay in `update`, over libscanmem's `Session`, as the plan says (the ports the user
+agreed to are the key source and the clock). The Match View's props borrow the match list
+and format only the rows on screen, so a frame stays as cheap with a million matches.
+**Alternatives**: a work port for scans and attaching (a larger change the plan didn't
+include; scans already run on a thread and report through a channel).
+

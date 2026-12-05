@@ -71,7 +71,7 @@ flowchart TD
 | `scanmem-app` | Use cases | What scanmem and gameconqueror compute the same way from what the user typed (today the scan expression), so neither copies the other; each keeps its own words | drawing, argument parsing |
 | `scanmem-tui-ui` | Design system | The terminal's look: `tokens/` (the theme), `atoms/`, `molecules/`, from plain values | domain types; it never depends on a workspace crate |
 | `scanmem` | Frontend | The interactive CLI: cli, settings, logger, commands | scanning logic |
-| `gameconqueror` | Frontend | The terminal UI: cli, config, settings, logger, screens (state, view model, view) and widgets (today `ui/`, `theme/`) | scanning logic |
+| `gameconqueror` | Frontend | The terminal UI: cli, config, settings, logger, `screens/scanner` (state, keys, view model, view), `widgets/`, `ui/` (the loop over its terminal and clock ports), `app/` (start-up and the real ports) | scanning logic |
 
 **Headless first**: everything scanmem-rs does runs without a UI, so every frontend and the
 tests share it and behave the same; a frontend only reads input and draws.

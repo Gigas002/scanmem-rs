@@ -1,4 +1,4 @@
-//! `app::update()` end-to-end against `libscanmem`'s `fake_target` helper — no terminal/`ratatui`
+//! `screens::scanner::update()` end-to-end against `libscanmem`'s `fake_target` helper — no terminal/`ratatui`
 //! involved, mirroring the intent of `libscanmem`'s and `scanmem`'s own `fake_target` integration
 //! tests.
 //!
@@ -16,8 +16,8 @@ use std::process::{Command, Stdio};
 use std::time::{Duration, Instant};
 
 #[cfg(feature = "hex-view")]
-use gameconqueror::app::Focus;
-use gameconqueror::app::{AppState, Msg, StatusLevel, update};
+use gameconqueror::screens::scanner::Focus;
+use gameconqueror::screens::scanner::{Msg, ScannerScreen, StatusLevel, update};
 use libscanmem::scanroutines::{MatchType, ScanDataType};
 #[cfg(feature = "cheat-list")]
 use libscanmem::session::{ScanCriterion, ScanExpr};
@@ -39,8 +39,8 @@ fn fake_target_path() -> PathBuf {
 /// TUI never blocks on one), so unlike every other `Msg` here their result isn't available the
 /// instant `update()`
 /// returns — dispatch `Msg::PollScan` (what the real event loop does every tick) until
-/// `AppState::is_scanning` clears, standing in for that loop.
-fn wait_for_scan(state: &mut AppState) {
+/// `ScannerScreen::is_scanning` clears, standing in for that loop.
+fn wait_for_scan(state: &mut ScannerScreen) {
     let deadline = Instant::now() + Duration::from_secs(5);
     while state.is_scanning() {
         assert!(Instant::now() < deadline, "scan did not finish in time");
@@ -73,7 +73,7 @@ fn attach_scan_narrow_write_and_verify_via_target_stdout() {
         .parse()
         .expect("fake_target did not print a valid address");
 
-    let mut state = AppState::default();
+    let mut state = ScannerScreen::default();
     update(&mut state, Msg::Attach(child.id()));
     assert!(
         state.session().is_some(),
@@ -186,7 +186,7 @@ fn freezing_a_cheat_rewrites_it_on_every_tick() {
         .parse()
         .expect("fake_target did not print a valid address");
 
-    let mut state = AppState::default();
+    let mut state = ScannerScreen::default();
     update(&mut state, Msg::Attach(child.id()));
     assert!(
         state.session().is_some(),
@@ -256,7 +256,7 @@ fn scan_panel_run_scan_first_scan_and_narrow_via_typed_input() {
         .parse()
         .expect("fake_target did not print a valid address");
 
-    let mut state = AppState::default();
+    let mut state = ScannerScreen::default();
     update(&mut state, Msg::Attach(child.id()));
     assert!(
         state.session().is_some(),
@@ -317,7 +317,7 @@ fn scan_panel_new_scan_discards_existing_matches_and_rescans_from_scratch() {
         .read_line(&mut address_line)
         .expect("failed to read address line");
 
-    let mut state = AppState::default();
+    let mut state = ScannerScreen::default();
     update(&mut state, Msg::Attach(child.id()));
     assert!(
         state.session().is_some(),
@@ -375,7 +375,7 @@ fn scan_panel_refresh_matches_updates_values_without_dropping_any() {
         .parse()
         .expect("fake_target did not print a valid address");
 
-    let mut state = AppState::default();
+    let mut state = ScannerScreen::default();
     update(&mut state, Msg::Attach(child.id()));
     assert!(
         state.session().is_some(),
@@ -438,7 +438,7 @@ fn match_recently_changed_flags_only_the_refresh_that_actually_changed_a_value()
         .parse()
         .expect("fake_target did not print a valid address");
 
-    let mut state = AppState::default();
+    let mut state = ScannerScreen::default();
     update(&mut state, Msg::Attach(child.id()));
     assert!(
         state.session().is_some(),
@@ -503,7 +503,7 @@ fn hex_view_focus_and_commit_edit_writes_a_single_byte() {
         .parse()
         .expect("fake_target did not print a valid address");
 
-    let mut state = AppState::default();
+    let mut state = ScannerScreen::default();
     update(&mut state, Msg::Attach(child.id()));
     assert!(
         state.session().is_some(),

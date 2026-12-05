@@ -27,7 +27,7 @@ pub struct Settings {
     pub default_scan_data_type: ScanDataType,
     /// Scan Panel's match type on startup.
     pub default_scan_match_type: MatchType,
-    /// Raw `theme.toml` contents (plain color strings) — `ui/theme.rs` is the only place that
+    /// Raw `theme.toml` contents (plain color strings) — `app::tui::theme` is the only place that
     /// resolves these into real `ratatui::style::Color`s, so they stay unparsed here.
     #[cfg(feature = "config")]
     pub theme: crate::theme::FileTheme,
@@ -152,7 +152,7 @@ fn apply_file_config(settings: &mut Settings, cli: &CliArgs) -> Result<(), Setti
 }
 
 /// Parses `config.toml`'s `default-scan-data-type` — the same short vocabulary
-/// `ui/scan_panel.rs`'s title hint displays (`i8`, `i32`, `any`, `bytes`, ...).
+/// the Scan Panel widget displays (`i8`, `i32`, `any`, `bytes`, ...).
 #[cfg(feature = "config")]
 fn parse_scan_data_type(s: &str) -> Option<ScanDataType> {
     Some(match s {
@@ -172,7 +172,7 @@ fn parse_scan_data_type(s: &str) -> Option<ScanDataType> {
 }
 
 /// Parses `config.toml`'s `default-scan-match-type` — the same short vocabulary
-/// `ui/scan_panel.rs`'s title hint displays (`=`, `range`, `increased`, ...).
+/// the Scan Panel widget displays (`=`, `range`, `increased`, ...).
 #[cfg(feature = "config")]
 fn parse_scan_match_type(s: &str) -> Option<MatchType> {
     Some(match s {

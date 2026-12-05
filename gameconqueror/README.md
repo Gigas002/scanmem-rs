@@ -15,5 +15,7 @@ May depend on: `libscanmem`, `scanmem-app`, `scanmem-tui-ui`; restricted librari
 | `theme` | `theme.toml`'s colors, as text (feature `config`) |
 | `settings` | What the app needs, resolved once in `main` |
 | `logger` | The log file |
-| `app` | The state, the messages that change it (`update`), and the start-up |
-| `ui` | The terminal: the loop, the keys and the panels (feature `tui`) |
+| `screens::scanner` | The screen: its state, the messages that change it (`update`), its keys, view model and view |
+| `widgets` | The panels, the status bar and the overlays: props from the screen, drawn with `scanmem-tui-ui` (feature `tui`) |
+| `ui` | The loop, over two ports: the terminal and the clock (feature `tui`) |
+| `app` | Start-up: the screen from the settings, then the real ports (`app::tui`: crossterm, the system clock, the theme) |

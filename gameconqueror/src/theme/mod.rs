@@ -1,6 +1,6 @@
 //! Loads `theme.toml` into a raw, unvalidated deserialization type — a separate top-level module
 //! from `config/`'s `config.toml` handling, since theme customization (cosmetics) is a distinct
-//! concern from general application settings. `ui/theme.rs` is the only place that turns
+//! concern from general application settings. `app::tui::theme` is the only place that turns
 //! [`FileTheme`]'s plain color strings into real `ratatui::style::Color`s, keeping this module
 //! (like `config/`) toolkit-independent.
 
@@ -32,9 +32,9 @@ pub enum ThemeError {
 
 /// Raw `theme.toml` contents — plain color strings in `ratatui::style::Color`'s own `FromStr`
 /// syntax (named colors like `"cyan"`/`"light red"`, `"#rrggbb"` hex, or a `0`-`255` palette
-/// index), parsed into real `Color`s only in `ui/theme.rs`. Every field is optional; an absent
-/// field keeps `ui::theme::Theme`'s built-in default for it (not an intra-doc link: `ui` only
-/// exists behind the separate `tui` feature, which `config` doesn't imply).
+/// index), parsed into real `Color`s only in `app::tui::theme`. Every field is optional; an absent
+/// field keeps the design system `Theme`'s built-in default for it (not an intra-doc link: the design
+/// system is a dependency only with the separate `tui` feature, which `config` doesn't imply).
 #[derive(Debug, Clone, Default, PartialEq, Eq, Deserialize)]
 #[serde(rename_all = "kebab-case")]
 pub struct FileTheme {

@@ -65,7 +65,7 @@ numbers where one is expected.
 - [x] 1.3 `scanmem-app`: the scan expression; scanmem and gameconqueror build theirs with it.
 - [x] 1.4 `scanmem-tui-ui`: the theme, atoms and molecules, each tested on its own;
       gameconqueror draws with it. Done when the frames are identical.
-- [ ] 1.5 gameconqueror: the loop with its ports in `ui/`, `screens/scanner` as state +
+- [x] 1.5 gameconqueror: the loop with its ports in `ui/`, `screens/scanner` as state +
       view model + view, `widgets/`, the fakes. Done when the frames and logs are identical.
 - [ ] 1.6 The template's scripts and the `crates` gate in CI; AGENTS.md's commands; §0's
       Migration pending emptied.
@@ -80,3 +80,7 @@ numbers where one is expected.
 - 1.4: `scanmem-tui-ui` (the theme with its monochrome form; popup, input and progress
   atoms; panel, table, status bar, dialog and gauge molecules; 12 tests); every panel draws
   with it; goldens identical at 3 levels.
+- 1.5: `screens/scanner` (state, `keys/`, `view_model/`, `view/`), nine widgets with props,
+  `ui::run` over `Terminal` and `Clock` ports with fakes in `testing.rs`, start-up and the
+  real ports in `app::tui`; the theme is passed down instead of a global. Goldens identical
+  at 3 levels; pty check old vs new binary.
