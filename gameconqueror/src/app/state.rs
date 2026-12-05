@@ -18,14 +18,18 @@ use crate::app::focus::Focus;
 /// Severity of a status-bar message.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum StatusLevel {
+    /// What happened.
     Info,
+    /// What failed.
     Error,
 }
 
 /// A one-line status-bar message produced by the most recent [`super::update`] call.
 #[derive(Debug, Clone, PartialEq)]
 pub struct Status {
+    /// Information or an error.
     pub level: StatusLevel,
+    /// The message.
     pub text: String,
 }
 
@@ -50,9 +54,13 @@ impl Status {
 #[cfg(feature = "cheat-list")]
 #[derive(Debug, Clone, PartialEq)]
 pub struct CheatEntry {
+    /// Where.
     pub address: usize,
+    /// What it is, as typed.
     pub description: String,
+    /// The value written, or kept while frozen.
     pub value: Value,
+    /// Rewritten on every tick.
     pub frozen: bool,
 }
 
@@ -60,7 +68,9 @@ pub struct CheatEntry {
 #[cfg(feature = "cheat-list")]
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum PathPromptKind {
+    /// Saving.
     Save,
+    /// Loading.
     Load,
 }
 
@@ -68,7 +78,9 @@ pub enum PathPromptKind {
 /// could not be read).
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct ProcessEntry {
+    /// Its id.
     pub pid: u32,
+    /// Its command name.
     pub name: String,
 }
 
@@ -78,7 +90,9 @@ pub struct ProcessEntry {
 /// attached to.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct AttachedProcess {
+    /// Its id.
     pub pid: u32,
+    /// Its command name.
     pub name: String,
 }
 
@@ -97,7 +111,9 @@ pub(super) struct ScanJob {
 /// Which column the Match View is currently sorted by.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum MatchSortColumn {
+    /// By address.
     Address,
+    /// By value.
     Value,
 }
 
@@ -246,6 +262,7 @@ impl Default for AppState {
 }
 
 impl AppState {
+    /// The attached session.
     pub fn session(&self) -> Option<&Session> {
         self.session.as_ref()
     }
@@ -269,11 +286,13 @@ impl AppState {
         self.scan_job.as_ref().map(|job| job.progress.get())
     }
 
+    /// The cheat list.
     #[cfg(feature = "cheat-list")]
     pub fn cheats(&self) -> &[CheatEntry] {
         &self.cheats
     }
 
+    /// The selected cheat.
     #[cfg(feature = "cheat-list")]
     pub fn cheat_selected(&self) -> usize {
         self.cheat_selected
@@ -285,26 +304,31 @@ impl AppState {
         self.cheats.get(self.cheat_selected)
     }
 
+    /// The value being typed for a cheat.
     #[cfg(feature = "cheat-list")]
     pub fn cheat_value_input(&self) -> &str {
         &self.cheat_value_input
     }
 
+    /// Where the cheat list was last saved or loaded.
     #[cfg(feature = "cheat-list")]
     pub fn cheat_list_path(&self) -> Option<&std::path::Path> {
         self.cheat_list_path.as_deref()
     }
 
+    /// The open path prompt.
     #[cfg(feature = "cheat-list")]
     pub fn path_prompt(&self) -> Option<PathPromptKind> {
         self.path_prompt
     }
 
+    /// The path being typed.
     #[cfg(feature = "cheat-list")]
     pub fn path_input(&self) -> &str {
         &self.path_input
     }
 
+    /// The focused panel.
     pub fn focus(&self) -> Focus {
         self.focus
     }
@@ -315,14 +339,17 @@ impl AppState {
         self.expanded
     }
 
+    /// Whether the help is open.
     pub fn help_visible(&self) -> bool {
         self.help_visible
     }
 
+    /// Whether the user asked to quit.
     pub fn should_quit(&self) -> bool {
         self.quit
     }
 
+    /// The last message.
     pub fn status(&self) -> Option<&Status> {
         self.status.as_ref()
     }
@@ -332,18 +359,22 @@ impl AppState {
         self.error_dialog_visible
     }
 
+    /// The processes listed.
     pub fn processes(&self) -> &[ProcessEntry] {
         &self.processes
     }
 
+    /// The process search text.
     pub fn process_filter(&self) -> &str {
         &self.process_filter
     }
 
+    /// Whether a search field takes the keys.
     pub fn search_active(&self) -> bool {
         self.search_active
     }
 
+    /// The selected process.
     pub fn process_selected(&self) -> usize {
         self.process_selected
     }
@@ -372,26 +403,32 @@ impl AppState {
             .nth(self.process_selected)
     }
 
+    /// The scan's data type.
     pub fn scan_data_type(&self) -> ScanDataType {
         self.scan_data_type
     }
 
+    /// The scan's match type.
     pub fn scan_match_type(&self) -> MatchType {
         self.scan_match_type
     }
 
+    /// The scan's value, as typed.
     pub fn scan_input(&self) -> &str {
         &self.scan_input
     }
 
+    /// How the matches are sorted.
     pub fn match_sort(&self) -> MatchSortColumn {
         self.match_sort
     }
 
+    /// The match search text.
     pub fn match_filter(&self) -> &str {
         &self.match_filter
     }
 
+    /// The selected match.
     pub fn match_selected(&self) -> usize {
         self.match_selected
     }

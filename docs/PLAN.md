@@ -52,7 +52,7 @@ numbers where one is expected.
 
 | Risk | Check | Decides |
 | ---- | ----- | ------- |
-| The split changes what gameconqueror draws or does | 7 states (empty, processes, attached with matches, an error, typed scan input, cheats, the hex view) × 56 key scripts × 7 sizes: frames and a state log per script, captured before at three feature levels and compared after | Nothing ships until identical, or the difference is the one intended |
+| The split changes what gameconqueror draws or does | 7 states (empty, processes, attached with matches, an error, typed scan input, cheats, the hex view) × 56 key scripts × 6 sizes: frames and a state log per script, captured before at three feature levels and compared after | Nothing ships until identical, or the difference is the one intended |
 | scanmem's scan grammar changes | Its parser tests, and the same errors for each bad input | As above |
 
 ## Milestones and steps
@@ -60,7 +60,7 @@ numbers where one is expected.
 ### 1. The layered architecture
 
 - [x] 1.1 Dependencies updated, dependabot grouped (ee0bf3e).
-- [ ] 1.2 Workspace lints; public items documented; module folders with sibling tests;
+- [x] 1.2 Workspace lints; public items documented; module folders with sibling tests;
       crate READMEs.
 - [ ] 1.3 `scanmem-app`: the scan expression; scanmem and gameconqueror build theirs with it.
 - [ ] 1.4 `scanmem-tui-ui`: the theme, atoms and molecules, each tested on its own;
@@ -73,3 +73,5 @@ numbers where one is expected.
 ## Progress
 
 - 1.1 ee0bf3e: lockfile only; every direct dependency was on its latest major.
+- 1.2: workspace lints (`unsafe_code` denied, allowed at the `ptrace` calls, the test
+  target and one test's `raise`); every public item documented; crate READMEs.

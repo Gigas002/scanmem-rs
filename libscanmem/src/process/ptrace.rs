@@ -7,6 +7,9 @@
 //! `target_os = "linux"`; other platforms get a stub that reports `ENOSYS` instead of failing to
 //! compile, so the rest of the crate stays buildable for contributors on other host platforms.
 
+// The workspace denies unsafe code; these two calls have no safe form (DECISIONS.md).
+#![allow(unsafe_code)]
+
 use rustix::process::Pid;
 
 use crate::error::ScanmemError;

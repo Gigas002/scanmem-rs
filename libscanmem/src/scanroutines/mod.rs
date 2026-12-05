@@ -18,42 +18,67 @@ pub enum Endianness {
 pub enum MatchType {
     /// Matches unconditionally; used for an initial, unconstrained scan.
     Any,
+    /// Equal to the value.
     EqualTo,
+    /// Not equal to the value.
     NotEqualTo,
+    /// Greater than the value.
     GreaterThan,
+    /// Less than the value.
     LessThan,
+    /// Within the bounds, inclusive.
     Range,
     /// Matches whenever a value existed for this width in the previous scan.
     Update,
+    /// The same as at the previous scan.
     NotChanged,
+    /// Different from the previous scan.
     Changed,
+    /// Greater than at the previous scan.
     Increased,
+    /// Less than at the previous scan.
     Decreased,
+    /// Exactly the value more than at the previous scan.
     IncreasedBy,
+    /// Exactly the value less than at the previous scan.
     DecreasedBy,
 }
 
 /// Replaces `scan_data_type_t`.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum ScanDataType {
+    /// Any integer or float width.
     AnyNumber,
+    /// Any integer width.
     AnyInteger,
+    /// `f32` or `f64`.
     AnyFloat,
+    /// 8-bit integers.
     Integer8,
+    /// 16-bit integers.
     Integer16,
+    /// 32-bit integers.
     Integer32,
+    /// 64-bit integers.
     Integer64,
+    /// `f32`.
     Float32,
+    /// `f64`.
     Float64,
+    /// A byte pattern, `??` matching any byte.
     ByteArray,
+    /// A string's bytes.
     String,
 }
 
 /// A user- or previous-scan-supplied criterion a decoded memory value is compared against.
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub enum NumberCriterion<T> {
+    /// No value: the match type compares with the previous scan.
     None,
+    /// One value.
     Value(T),
+    /// Inclusive bounds.
     Range(T, T),
 }
 
@@ -127,7 +152,9 @@ impl_decode_bytes_float!((f32, u32), (f64, u64));
 /// integers, so a counter that wraps around still matches (as in C scanmem) instead of
 /// overflowing, which panics in debug builds; plain arithmetic for floats.
 pub trait Delta: Copy {
+    /// `self + delta`, wrapping for integers.
     fn plus(self, delta: Self) -> Self;
+    /// `self - delta`, wrapping for integers.
     fn minus(self, delta: Self) -> Self;
 }
 

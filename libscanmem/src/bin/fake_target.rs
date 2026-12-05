@@ -9,6 +9,11 @@
 //! more than one value to it races the plain "changed from initial" check below; pass the final
 //! expected value as `argv[1]` (bare hex, no `0x` prefix) to wait for that exact value instead
 //! and ignore intermediate writes.
+
+// The workspace denies unsafe code; a test target needs two calls without a safe form:
+// `prctl` to let any tracer attach, and a volatile read of the value a tracer rewrites.
+#![allow(unsafe_code)]
+
 use std::io::Write;
 use std::ptr;
 use std::time::{Duration, Instant};

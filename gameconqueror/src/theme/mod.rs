@@ -12,14 +12,20 @@ use thiserror::Error;
 /// Failure loading `theme.toml`.
 #[derive(Debug, Error)]
 pub enum ThemeError {
+    /// It couldn't be read.
     #[error("{path}: failed to read: {source}")]
     Read {
+        /// The file.
         path: PathBuf,
+        /// Why.
         source: std::io::Error,
     },
+    /// It isn't valid TOML for a theme.
     #[error("{path}: failed to parse: {source}")]
     Parse {
+        /// The file.
         path: PathBuf,
+        /// What is wrong.
         source: toml::de::Error,
     },
 }

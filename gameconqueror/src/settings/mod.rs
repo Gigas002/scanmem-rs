@@ -69,9 +69,11 @@ pub(crate) fn state_dir(
 /// and field validation; without it, [`resolve`] cannot fail.
 #[derive(Debug, Error)]
 pub enum SettingsError {
+    /// `config.toml` couldn't be loaded.
     #[cfg(feature = "config")]
     #[error(transparent)]
     Config(#[from] crate::config::ConfigError),
+    /// `theme.toml` couldn't be loaded.
     #[cfg(feature = "config")]
     #[error(transparent)]
     Theme(#[from] crate::theme::ThemeError),
@@ -80,18 +82,21 @@ pub enum SettingsError {
         "invalid log-level {0:?} in config.toml (expected one of: trace, debug, info, warn, \
          error, off)"
     )]
+    /// An unknown `log-level`.
     InvalidLogLevel(String),
     #[cfg(feature = "config")]
     #[error(
         "invalid default-scan-data-type {0:?} in config.toml (expected one of: i8, i16, i32, \
          i64, f32, f64, any, anyint, anyfloat, bytes, string)"
     )]
+    /// An unknown `default-scan-data-type`.
     InvalidScanDataType(String),
     #[cfg(feature = "config")]
     #[error(
         "invalid default-scan-match-type {0:?} in config.toml (expected one of: =, !=, >, <, \
          range, update, unchanged, changed, increased, decreased, +, -, any)"
     )]
+    /// An unknown `default-scan-match-type`.
     InvalidScanMatchType(String),
 }
 

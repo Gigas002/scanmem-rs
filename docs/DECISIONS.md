@@ -61,3 +61,14 @@ weekly pull request, and every GitHub Actions update into another. **Why**: one 
 request a week to review, and the lockfile moves as a whole. **Alternatives**: majors in
 pull requests of their own (more pull requests). **Cost**: a major that breaks the build
 holds the whole group until it's fixed in that pull request.
+
+### Workspace lints; `unsafe` denied, not forbidden
+
+**Decision** (2026-12-06): the workspace warns on `missing_docs` and denies `unsafe_code`;
+the places that need it allow it with their safety argument: libscanmem's `ptrace(2)` and
+`waitpid(2)` calls (`process/ptrace.rs`), the test target's `prctl` and volatile read
+(`bin/fake_target.rs`), and one test's `raise(3)`. **Why**: one place for the lints every
+crate follows; `forbid` cannot be lifted where the platform needs it, and those calls have
+no safe form in std or rustix. **Alternatives**: no workspace lint for unsafe code (nothing
+stops it spreading).
+

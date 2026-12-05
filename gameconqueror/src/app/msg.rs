@@ -25,7 +25,12 @@ pub enum Msg {
     /// starting one.
     PollScan,
     /// Write a value into the target's address space.
-    Write { address: usize, value: Value },
+    Write {
+        /// Where.
+        address: usize,
+        /// What.
+        value: Value,
+    },
     /// Load a window of session memory centered on `address` into the Hex View buffer and switch
     /// focus to it.
     #[cfg(feature = "hex-view")]
@@ -43,8 +48,11 @@ pub enum Msg {
     /// Record a new cheat-list entry.
     #[cfg(feature = "cheat-list")]
     AddCheat {
+        /// Where.
         address: usize,
+        /// What it is, as typed.
         description: String,
+        /// Its value.
         value: Value,
     },
     /// Remove a cheat-list entry by index.
@@ -56,7 +64,12 @@ pub enum Msg {
     /// Write a new value for an existing cheat-list entry, recording it as the entry's stored
     /// value on success.
     #[cfg(feature = "cheat-list")]
-    EditCheatValue { index: usize, value: Value },
+    EditCheatValue {
+        /// The entry.
+        index: usize,
+        /// Its new value.
+        value: Value,
+    },
     /// Enter inline-edit mode for a cheat-list entry's value, prefilling the edit input with its
     /// current value.
     #[cfg(feature = "cheat-list")]

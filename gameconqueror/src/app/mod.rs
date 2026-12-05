@@ -933,6 +933,7 @@ pub fn run(settings: Settings) -> ExitCode {
     crate::ui::run(&mut state, &settings)
 }
 
+/// Without the `tui` feature there is nothing to run: says so and fails.
 #[cfg(not(feature = "tui"))]
 pub fn run(settings: Settings) -> ExitCode {
     let mut state = AppState::default();

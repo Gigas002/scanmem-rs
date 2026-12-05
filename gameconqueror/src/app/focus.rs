@@ -5,12 +5,17 @@
 /// relative to this.
 #[derive(Debug, Default, Clone, Copy, PartialEq, Eq, Hash)]
 pub enum Focus {
+    /// The process list.
     #[default]
     ProcessPicker,
+    /// The scan's data type, match type and value.
     ScanPanel,
+    /// The matches.
     MatchView,
+    /// The cheat list.
     #[cfg(feature = "cheat-list")]
     CheatView,
+    /// The memory around an address.
     #[cfg(feature = "hex-view")]
     HexView,
 }
@@ -91,9 +96,13 @@ impl Focus {
 /// A navigation direction for `Msg::FocusDirection`/[`Focus::towards`], driven by `Ctrl+<Arrow>`.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Direction {
+    /// Up.
     Up,
+    /// Down.
     Down,
+    /// Left.
     Left,
+    /// Right.
     Right,
 }
 

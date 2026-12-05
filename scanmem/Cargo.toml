@@ -7,6 +7,9 @@ description = "Interactive CLI front-end for libscanmem"
 keywords.workspace = true
 repository.workspace = true
 
+[lints]
+workspace = true
+
 [dependencies]
 clap = { version = "4", features = ["derive"] }
 # `signals`: Ctrl-C cancels a running scan instead of ending the REPL.
