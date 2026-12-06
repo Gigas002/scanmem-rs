@@ -616,7 +616,7 @@ fn dismiss_hex_edit_if_open(_state: &mut ScannerScreen) -> bool {
 }
 
 fn refresh_process_list(state: &mut ScannerScreen) -> Status {
-    state.processes = process_list::list_processes();
+    state.processes = (state.list_processes)();
     state.process_selected = 0;
     Status::info(format!("{} process(es)", state.processes.len()))
 }

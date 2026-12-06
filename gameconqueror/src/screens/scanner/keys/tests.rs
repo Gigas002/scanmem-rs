@@ -386,12 +386,9 @@ fn escape_while_editing_the_match_filter_clears_it_and_exits_search() {
 
 #[test]
 fn enter_on_the_process_picker_attaches_to_the_selected_process() {
-    let mut state = ScannerScreen::default();
+    // Pids that can't be running: attaching fails without touching a real process.
+    let mut state = super::super::tests::with_processes();
     update(&mut state, Msg::RefreshProcessList);
-    assert!(
-        !state.processes().is_empty(),
-        "expected /proc to list at least one process"
-    );
 
     input::handle_key(
         &mut state,
