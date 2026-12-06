@@ -3,8 +3,11 @@
 /// One entry from `/proc/<pid>/maps`: an address range, its permissions, and the backing path.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Region {
+    /// The first address.
     pub start: usize,
+    /// The address past the last.
     pub end: usize,
+    /// Its permissions.
     pub perms: Perms,
     /// The backing file, or a pseudo-path like `[heap]`/`[stack]`; `None` for anonymous mappings.
     pub path: Option<String>,
@@ -16,6 +19,7 @@ impl Region {
         self.end - self.start
     }
 
+    /// Whether it may be written.
     pub fn is_writable(&self) -> bool {
         self.perms.write
     }
@@ -34,8 +38,11 @@ impl Region {
 /// The `rwsp` permission bits of a [`Region`].
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
 pub struct Perms {
+    /// `r`: readable.
     pub read: bool,
+    /// `w`: writable.
     pub write: bool,
+    /// `x`: executable.
     pub exec: bool,
     /// `true` for a shared (`s`) mapping, `false` for private (`p`).
     pub shared: bool,

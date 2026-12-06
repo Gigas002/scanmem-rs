@@ -8,7 +8,9 @@ use crate::value::MatchFlags;
 /// not a match in its own right — mirrors `flags_empty` entries written by the C scan loop.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct SwathEntry {
+    /// The byte last seen.
     pub old_value: u8,
+    /// The widths it matches as; empty for a byte kept for its neighbours.
     pub flags: MatchFlags,
 }
 
@@ -17,7 +19,9 @@ pub struct SwathEntry {
 /// packed flexible array member, so there is no manual `realloc`/offset arithmetic.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Swath {
+    /// The address of its first entry.
     pub first_byte_in_child: usize,
+    /// One per address, in order.
     pub entries: Vec<SwathEntry>,
 }
 
@@ -32,7 +36,9 @@ impl Swath {
 /// replaces `match_location`.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct MatchLocation {
+    /// The swath.
     pub swath_index: usize,
+    /// The entry in it.
     pub entry_index: usize,
 }
 
@@ -43,6 +49,7 @@ pub struct SwathStore {
 }
 
 impl SwathStore {
+    /// No matches.
     pub fn new() -> Self {
         Self::default()
     }

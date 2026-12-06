@@ -1,7 +1,7 @@
 //! End-to-end ptrace attach/read/write against `fake_target`, mirroring the intent of
 //! `test/sm_test.sh` as native `cargo test`.
 //!
-//! Spawns real processes, so `#[ignore]`d by default (docs/ARCHITECTURE.md §9). Needs
+//! Spawns real processes, so `#[ignore]`d by default (docs/ARCHITECTURE.md §7.3). Needs
 //! `ptrace_scope` 0 or 1 (the targets are this test's children, or opt in with
 //! `PR_SET_PTRACER`), or `CAP_SYS_PTRACE` above that. Run manually with:
 //!

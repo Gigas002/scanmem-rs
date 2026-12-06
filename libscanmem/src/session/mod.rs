@@ -15,6 +15,7 @@ use crate::value::{ByteOrWildcard, MatchFlags, NumberValue, UserValue, Value};
 pub enum ScanCriterion {
     /// No comparison value needed, e.g. [`MatchType::Any`]/[`MatchType::Update`].
     None,
+    /// A value to compare with.
     Value(UserValue),
     /// Inclusive `[low, high]` bounds, for [`MatchType::Range`].
     Range(NumberValue, NumberValue),
@@ -24,8 +25,11 @@ pub enum ScanCriterion {
 /// text command's data-type/match-type/value trio.
 #[derive(Debug, Clone, PartialEq)]
 pub struct ScanExpr {
+    /// What the memory holds.
     pub data_type: ScanDataType,
+    /// How it is compared.
     pub match_type: MatchType,
+    /// What it is compared with.
     pub criterion: ScanCriterion,
 }
 
@@ -93,7 +97,9 @@ impl RegionFilter {
 /// Resolved `Session` behavior — replaces the relevant fields of `globals_t`.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct SessionOptions {
+    /// The byte order values are read in.
     pub endianness: Endianness,
+    /// Which regions are scanned.
     pub region_filter: RegionFilter,
 }
 
@@ -109,13 +115,16 @@ impl Default for SessionOptions {
 /// A single option to change on a [`Session`] via [`Session::set_option`].
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum SessionOption {
+    /// The byte order values are read in.
     Endianness(Endianness),
+    /// Which regions are scanned.
     RegionFilter(RegionFilter),
 }
 
 /// Outcome of a [`Session::scan`]/[`Session::snapshot`] call.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
 pub struct ScanStats {
+    /// How many addresses match.
     pub matches: usize,
 }
 
@@ -127,8 +136,11 @@ pub struct ScanStats {
 /// and decoded back into a single value on the way out; see `reconstruct_value`.
 #[derive(Debug, Clone, PartialEq)]
 pub struct MatchView {
+    /// Where.
     pub address: usize,
+    /// The value last seen there.
     pub old_value: Value,
+    /// The widths it matched as.
     pub flags: MatchFlags,
 }
 
@@ -378,6 +390,7 @@ impl Session {
         Ok(self.process()?.regions()?.len())
     }
 
+    /// Changes one option for the scans after.
     pub fn set_option(&mut self, option: SessionOption) {
         match option {
             SessionOption::Endianness(endianness) => self.options.endianness = endianness,

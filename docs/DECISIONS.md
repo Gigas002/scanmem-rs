@@ -1,0 +1,116 @@
+# Decisions
+
+Why scanmem-rs is the way it is. One entry per decision: dependencies above all
+(ARCHITECTURE.md §10.2), but also layouts, formats and trade-offs a newcomer would
+question. Newest last. When a decision is reversed, add a new entry and point the old one
+to it; don't delete history.
+
+Format:
+
+```markdown
+## <YYYY-MM-DD> <short title>
+
+**Decision**: <what>. **Why**: <the reason, the constraint>. **Alternatives**: <what else
+was considered, and why not>. **Cost**: <weight, binary size, lock-in>, if any.
+```
+
+---
+
+## 2026-12-05 The target architecture, from the rust template
+
+### Layers and crate rules
+
+**Decision** (the user, through the QA selector): scanmem-rs follows the rust template's
+layers (ARCHITECTURE.md §1.1): the frontends share their use cases through `scanmem-app`,
+over `libscanmem`, because several frontends would otherwise each carry a copy; the look
+is the design system `scanmem-tui-ui`. The crate rules are [CRATES.md](CRATES.md), checked
+by the template's `scripts/check_crates.py`; the crates stay at the repository root and
+keep their names. **Why**: the frontends only read input and draw, so behaviour is the
+same everywhere and tested without a UI; the compiler enforces the boundaries.
+**Alternatives**: moving every crate into `crates/` (path churn for CI and packaging), a
+use-case crate in every repository (busywork for one frontend). **Cost**: the refactor in
+ARCHITECTURE.md §0.
+
+### UI: design system, screens as state + view model + view
+
+**Decision** (the user): the UI's look lives in its own design system crate (tokens, atoms,
+molecules; plain values, no domain), and each screen is state, a pure view model and a pure
+view; widgets are props and render (ARCHITECTURE.md §4.1). **Why**: what a screen says is
+tested without a terminal, its layout from a view model built by hand; the look is set in
+one place. **Alternatives**: a design-system module inside the frontend (nothing stops
+domain types leaking in), draw functions reading state directly (every test through the
+screen).
+
+### Fakes at ports, no mock library
+
+**Decision**: what tests can't use for real (time, input, a terminal, a service) sits behind
+a port with a hand-written fake (ARCHITECTURE.md §7.7). **Why**: mocks pin how code works
+inside and break on every refactor; fakes are asserted on results.
+
+### Questions through the QA selector, up front
+
+**Decision** (the user): agents ask every open question before a job, in the question
+selector, each option with its pros and cons, the recommended one first (AGENTS.md rule
+9); a point enters the docs only once agreed there (rule 12). **Why**: the user decides
+what matters once, with the trade-offs in view, instead of finding a guess in the code.
+
+### Dependabot: one grouped pull request
+
+**Decision** (the user): dependabot groups every Cargo update, majors included, into one
+weekly pull request, and every GitHub Actions update into another. **Why**: one pull
+request a week to review, and the lockfile moves as a whole. **Alternatives**: majors in
+pull requests of their own (more pull requests). **Cost**: a major that breaks the build
+holds the whole group until it's fixed in that pull request.
+
+### Workspace lints; `unsafe` denied, not forbidden
+
+**Decision** (2026-12-06): the workspace warns on `missing_docs` and denies `unsafe_code`;
+the places that need it allow it with their safety argument: libscanmem's `ptrace(2)` and
+`waitpid(2)` calls (`process/ptrace.rs`), the test target's `prctl` and volatile read
+(`bin/fake_target.rs`), and one test's `raise(3)`. **Why**: one place for the lints every
+crate follows; `forbid` cannot be lifted where the platform needs it, and those calls have
+no safe form in std or rustix. **Alternatives**: no workspace lint for unsafe code (nothing
+stops it spreading).
+
+### `scanmem-app` holds the scan expression; the words stay in each frontend
+
+**Decision** (2026-12-06): `scanmem-app::scan::expr(data_type, match_type, value)` turns
+the value text into a `ScanExpr` for both frontends; it returns an `ExprError` and each
+frontend says it in its own words (scanmem's `ParseError`, gameconqueror's status line).
+The vocabularies (scanmem's `i32`/`=` tokens, gameconqueror's cycling panel and
+`config.toml` names) stay in the frontends, and so do attaching and writing, which are
+already one `Session` call each. **Why**: the two frontends had each written the same
+rules (bytes and strings only equal-to, ranges need two bounds, comparisons with the last
+scan take no value) and had drifted: gameconqueror called two numbers an invalid number.
+**Alternatives**: moving the whole scan loop with its threads (gameconqueror runs scans on a
+thread, scanmem inline; nothing left to share past the expression).
+
+### `scanmem-tui-ui`: the theme moves, its loading stays
+
+**Decision** (2026-12-06): the design system crate owns `Theme` (its fields, defaults, the
+monochrome form for `NO_COLOR`, the focused border) and the pieces every panel repeated:
+centring a popup, a field with its cursor, a progress ratio, a panel's block, a table with
+a bold header, the status bar, a dialog and a gauge. gameconqueror keeps reading
+`theme.toml`'s colour strings into a `Theme`, deciding whether colour is on, and the
+labels and titles, which name its panels and scanmem's types. **Why**: the look in one
+place, testable without the app; the crate never sees libscanmem or the config format.
+**Alternatives**: parsing colours in the design system (it would then own a file format's
+errors, which `config.toml` reports with the key's name).
+
+### gameconqueror: a screen, widgets, and a loop over a terminal and a clock
+
+**Decision** (2026-12-06): `app/` (state, messages, `update`) becomes `screens/scanner`
+(`ScannerScreen`, formerly `AppState`), with the key handling in its `keys/`, a view model
+of widget props and a view; each panel, the status bar and the overlays are widgets in
+`widgets/`. `ui::run` drives the screen over two ports, `Terminal` (draw, next key within a
+timeout) and `Clock`; the real ones (crossterm, the system clock), the panic hook and the
+theme's resolution are start-up, in `app::tui`. The resolved theme is handed to the
+terminal and down to each widget instead of living in a process-wide `OnceLock`. **Why**:
+the loop's timing (ticks, the wait for a key) is tested with a scripted terminal and a fake
+clock instead of not at all; widgets are tested from plain props. Scans, attaching and
+writing stay in `update`, over libscanmem's `Session`, as the plan says (the ports the user
+agreed to are the key source and the clock). The Match View's props borrow the match list
+and format only the rows on screen, so a frame stays as cheap with a million matches.
+**Alternatives**: a work port for scans and attaching (a larger change the plan didn't
+include; scans already run on a thread and report through a channel).
+

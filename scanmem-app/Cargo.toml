@@ -1,0 +1,16 @@
+[package]
+name = "scanmem-app"
+version.workspace = true
+edition.workspace = true
+license = "LGPL-3.0-or-later"
+description = "The use cases scanmem and gameconqueror share, over libscanmem"
+keywords.workspace = true
+repository.workspace = true
+readme = "README.md"
+
+[lints]
+workspace = true
+
+[dependencies]
+libscanmem = { path = "../libscanmem", version = "0.2.0" }
+thiserror = { workspace = true }

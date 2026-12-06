@@ -27,7 +27,7 @@ pub struct Settings {
     pub default_scan_data_type: ScanDataType,
     /// Scan Panel's match type on startup.
     pub default_scan_match_type: MatchType,
-    /// Raw `theme.toml` contents (plain color strings) — `ui/theme.rs` is the only place that
+    /// Raw `theme.toml` contents (plain color strings) — `app::tui::theme` is the only place that
     /// resolves these into real `ratatui::style::Color`s, so they stay unparsed here.
     #[cfg(feature = "config")]
     pub theme: crate::theme::FileTheme,
@@ -69,9 +69,11 @@ pub(crate) fn state_dir(
 /// and field validation; without it, [`resolve`] cannot fail.
 #[derive(Debug, Error)]
 pub enum SettingsError {
+    /// `config.toml` couldn't be loaded.
     #[cfg(feature = "config")]
     #[error(transparent)]
     Config(#[from] crate::config::ConfigError),
+    /// `theme.toml` couldn't be loaded.
     #[cfg(feature = "config")]
     #[error(transparent)]
     Theme(#[from] crate::theme::ThemeError),
@@ -80,18 +82,21 @@ pub enum SettingsError {
         "invalid log-level {0:?} in config.toml (expected one of: trace, debug, info, warn, \
          error, off)"
     )]
+    /// An unknown `log-level`.
     InvalidLogLevel(String),
     #[cfg(feature = "config")]
     #[error(
         "invalid default-scan-data-type {0:?} in config.toml (expected one of: i8, i16, i32, \
          i64, f32, f64, any, anyint, anyfloat, bytes, string)"
     )]
+    /// An unknown `default-scan-data-type`.
     InvalidScanDataType(String),
     #[cfg(feature = "config")]
     #[error(
         "invalid default-scan-match-type {0:?} in config.toml (expected one of: =, !=, >, <, \
          range, update, unchanged, changed, increased, decreased, +, -, any)"
     )]
+    /// An unknown `default-scan-match-type`.
     InvalidScanMatchType(String),
 }
 
@@ -147,7 +152,7 @@ fn apply_file_config(settings: &mut Settings, cli: &CliArgs) -> Result<(), Setti
 }
 
 /// Parses `config.toml`'s `default-scan-data-type` — the same short vocabulary
-/// `ui/scan_panel.rs`'s title hint displays (`i8`, `i32`, `any`, `bytes`, ...).
+/// the Scan Panel widget displays (`i8`, `i32`, `any`, `bytes`, ...).
 #[cfg(feature = "config")]
 fn parse_scan_data_type(s: &str) -> Option<ScanDataType> {
     Some(match s {
@@ -167,7 +172,7 @@ fn parse_scan_data_type(s: &str) -> Option<ScanDataType> {
 }
 
 /// Parses `config.toml`'s `default-scan-match-type` — the same short vocabulary
-/// `ui/scan_panel.rs`'s title hint displays (`=`, `range`, `increased`, ...).
+/// the Scan Panel widget displays (`=`, `range`, `increased`, ...).
 #[cfg(feature = "config")]
 fn parse_scan_match_type(s: &str) -> Option<MatchType> {
     Some(match s {

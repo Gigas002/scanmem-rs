@@ -77,7 +77,7 @@ fn file_config_defaults_to_every_field_none() {
 #[test]
 fn config_dir_ends_in_gameconqueror() {
     // Not asserting the exact parent (that's `$XDG_CONFIG_HOME`/`$HOME`-dependent, same reasoning
-    // `ui/theme.rs`'s `color_enabled` is left untested directly) — just the fixed suffix every
+    // `app::tui::theme`'s `color_enabled` is left untested directly) — just the fixed suffix every
     // resolution path shares.
     assert_eq!(
         config_dir().file_name(),

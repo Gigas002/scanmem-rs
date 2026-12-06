@@ -2,8 +2,9 @@
 //! table; no I/O, no `Session` access.
 
 use libscanmem::scanroutines::{Endianness, MatchType, ScanDataType};
-use libscanmem::session::{RegionFilter, ScanCriterion, ScanExpr, SessionOption};
-use libscanmem::value::{self, ByteOrWildcard, UserValue, Value, ValueParseError};
+use libscanmem::session::{RegionFilter, SessionOption};
+use libscanmem::value::{self, ByteOrWildcard, Value, ValueParseError};
+use scanmem_app::scan::{self, ExprError};
 use thiserror::Error;
 
 use super::Command;
@@ -81,84 +82,23 @@ fn parse_scan(rest: &str) -> Result<Command, ParseError> {
         ));
     };
     let data_type = parse_data_type(data_type_token)?;
-
-    if matches!(data_type, ScanDataType::ByteArray | ScanDataType::String) {
-        require_equal_to(match_type_token)?;
-        let criterion = if data_type == ScanDataType::ByteArray {
-            ScanCriterion::Value(UserValue::Bytes(value::parse_bytearray(
-                value_tokens.iter().copied(),
-            )?))
-        } else if value_tokens.is_empty() {
-            return Err(ParseError::MissingArgument("string scan", "a string value"));
-        } else {
-            ScanCriterion::Value(value::parse_string(&value_tokens.join(" ")))
-        };
-        return Ok(Command::Scan(ScanExpr {
-            data_type,
-            match_type: MatchType::EqualTo,
-            criterion,
-        }));
-    }
-
     let match_type = parse_match_type(match_type_token)?;
-    let criterion = numeric_criterion(match_type, value_tokens)?;
-    Ok(Command::Scan(ScanExpr {
-        data_type,
-        match_type,
-        criterion,
-    }))
-}
-
-fn require_equal_to(token: &str) -> Result<(), ParseError> {
-    if token == "=" || token.eq_ignore_ascii_case("eq") {
-        Ok(())
-    } else {
-        Err(ParseError::InvalidMatchType(token.to_owned()))
-    }
-}
-
-fn numeric_criterion(
-    match_type: MatchType,
-    value_tokens: &[&str],
-) -> Result<ScanCriterion, ParseError> {
-    match match_type {
-        MatchType::Any
-        | MatchType::Update
-        | MatchType::NotChanged
-        | MatchType::Changed
-        | MatchType::Increased
-        | MatchType::Decreased => {
-            if value_tokens.is_empty() {
-                Ok(ScanCriterion::None)
-            } else {
-                Err(ParseError::UnexpectedArguments("this match type"))
+    scan::expr(data_type, match_type, &value_tokens.join(" "))
+        .map(Command::Scan)
+        .map_err(|err| match err {
+            ExprError::OnlyEqualTo => ParseError::InvalidMatchType((*match_type_token).to_owned()),
+            ExprError::MissingString => {
+                ParseError::MissingArgument("string scan", "a string value")
             }
-        }
-        MatchType::Range => match value_tokens {
-            [low, high] => Ok(ScanCriterion::Range(
-                value::parse_number(low)?,
-                value::parse_number(high)?,
-            )),
-            _ => Err(ParseError::MissingArgument(
-                "range match",
-                "a low and high bound",
-            )),
-        },
-        MatchType::EqualTo
-        | MatchType::NotEqualTo
-        | MatchType::GreaterThan
-        | MatchType::LessThan
-        | MatchType::IncreasedBy
-        | MatchType::DecreasedBy => match value_tokens {
-            [value] => Ok(ScanCriterion::Value(UserValue::Number(
-                value::parse_number(value)?,
-            ))),
-            _ => Err(ParseError::MissingArgument(
-                "this match type",
-                "exactly one value",
-            )),
-        },
-    }
+            ExprError::NoValueExpected => ParseError::UnexpectedArguments("this match type"),
+            ExprError::RangeBounds => {
+                ParseError::MissingArgument("range match", "a low and high bound")
+            }
+            ExprError::MissingValue | ExprError::TooManyValues => {
+                ParseError::MissingArgument("this match type", "exactly one value")
+            }
+            ExprError::Value(err) => ParseError::Value(err),
+        })
 }
 
 fn parse_data_type(token: &str) -> Result<ScanDataType, ParseError> {

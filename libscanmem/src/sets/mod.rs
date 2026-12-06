@@ -7,18 +7,25 @@ use thiserror::Error;
 /// Failure parsing an index-set expression.
 #[derive(Debug, Error, Clone, PartialEq, Eq)]
 pub enum SetParseError {
+    /// No index.
     #[error("set must have at least one index")]
     Empty,
+    /// A `!` after the first index.
     #[error("`!` inversion must appear at the start of the set")]
     InvertNotAtStart,
+    /// An inverted set naming every index; the size.
     #[error("inverting a set spanning the entire range 0..{0} would leave nothing")]
     InvertsEntireRange(usize),
+    /// An index past the end; the index and the size.
     #[error("index {0} is out of bounds (size is {1})")]
     OutOfBounds(usize, usize),
+    /// An index named twice.
     #[error("duplicate index {0}")]
     Duplicate(usize),
+    /// A range whose end is before its start.
     #[error("range {0:?} runs backwards (end before start)")]
     InvalidRange(String),
+    /// Text that is neither an index nor a range.
     #[error("invalid token {0:?}")]
     InvalidToken(String),
 }

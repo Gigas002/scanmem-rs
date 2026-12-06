@@ -12,29 +12,47 @@ bitflags! {
     /// each `Ixx` is the union of its unsigned/signed bit, and `INTEGER`/`FLOAT`/`ALL` are unions of those.
     #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Default)]
     pub struct MatchFlags: u16 {
+        /// Fits `u8`.
         const U8  = 1 << 0;
+        /// Fits `i8`.
         const S8  = 1 << 1;
+        /// Fits `u16`.
         const U16 = 1 << 2;
+        /// Fits `i16`.
         const S16 = 1 << 3;
+        /// Fits `u32`.
         const U32 = 1 << 4;
+        /// Fits `i32`.
         const S32 = 1 << 5;
+        /// Fits `u64`.
         const U64 = 1 << 6;
+        /// Fits `i64`.
         const S64 = 1 << 7;
+        /// Fits `f32`.
         const F32 = 1 << 8;
+        /// Fits `f64`.
         const F64 = 1 << 9;
 
+        /// Either 8-bit integer.
+
         const I8  = Self::U8.bits()  | Self::S8.bits();
+        /// Either 16-bit integer.
         const I16 = Self::U16.bits() | Self::S16.bits();
+        /// Either 32-bit integer.
         const I32 = Self::U32.bits() | Self::S32.bits();
+        /// Either 64-bit integer.
         const I64 = Self::U64.bits() | Self::S64.bits();
 
+        /// Any integer width.
+
         const INTEGER = Self::I8.bits() | Self::I16.bits() | Self::I32.bits() | Self::I64.bits();
+        /// Either float width.
         const FLOAT = Self::F32.bits() | Self::F64.bits();
+        /// Any width.
         const ALL = Self::INTEGER.bits() | Self::FLOAT.bits();
     }
 }
 
-/// A single concrete value, e.g. a byte read from target memory or a resolved match.
 impl MatchFlags {
     /// Bytes spanned by the widest numeric width set: 8, 4, 2, 1, or 0 for none.
     pub fn max_width(self) -> usize {
@@ -52,19 +70,32 @@ impl MatchFlags {
     }
 }
 
+/// A single concrete value, e.g. a byte read from target memory or a resolved match.
 #[derive(Debug, Clone, PartialEq)]
 pub enum Value {
+    /// `u8`.
     U8(u8),
+    /// `i8`.
     I8(i8),
+    /// `u16`.
     U16(u16),
+    /// `i16`.
     I16(i16),
+    /// `u32`.
     U32(u32),
+    /// `i32`.
     I32(i32),
+    /// `u64`.
     U64(u64),
+    /// `i64`.
     I64(i64),
+    /// `f32`.
     F32(f32),
+    /// `f64`.
     F64(f64),
+    /// Bytes.
     Bytes(Vec<u8>),
+    /// A string.
     Str(String),
 }
 
@@ -143,15 +174,25 @@ impl fmt::Display for Value {
 /// reports which of those interpretations are actually available.
 #[derive(Debug, Clone, Copy, PartialEq, Default)]
 pub struct NumberValue {
+    /// As `u8`, when it fits.
     pub u8: Option<u8>,
+    /// As `i8`, when it fits.
     pub i8: Option<i8>,
+    /// As `u16`, when it fits.
     pub u16: Option<u16>,
+    /// As `i16`, when it fits.
     pub i16: Option<i16>,
+    /// As `u32`, when it fits.
     pub u32: Option<u32>,
+    /// As `i32`, when it fits.
     pub i32: Option<i32>,
+    /// As `u64`, when it fits.
     pub u64: Option<u64>,
+    /// As `i64`, when it fits.
     pub i64: Option<i64>,
+    /// As `f32`.
     pub f32: Option<f32>,
+    /// As `f64`.
     pub f64: Option<f64>,
 }
 
@@ -176,29 +217,39 @@ impl NumberValue {
 /// One entry of a `BYTEARRAY` scan pattern: a fixed byte to match exactly, or `??` to match anything.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum ByteOrWildcard {
+    /// This byte.
     Fixed(u8),
+    /// Any byte (`??`).
     Wildcard,
 }
 
 /// A value as typed by the user, before it is narrowed to a single [`Value`] width.
 #[derive(Debug, Clone, PartialEq)]
 pub enum UserValue {
+    /// A number, in every width it fits.
     Number(NumberValue),
+    /// A byte pattern.
     Bytes(Vec<ByteOrWildcard>),
+    /// A string.
     Str(String),
 }
 
 /// Failure parsing user-provided scan/write input into a [`UserValue`].
 #[derive(Debug, Error, Clone, PartialEq, Eq)]
 pub enum ValueParseError {
+    /// Not an integer.
     #[error("{0:?} is not a valid integer")]
     InvalidInt(String),
+    /// An integer too big for 64 bits.
     #[error("{0:?} does not fit any supported integer width")]
     IntOutOfRange(String),
+    /// Not a number.
     #[error("{0:?} is not a valid floating-point number")]
     InvalidFloat(String),
+    /// Neither two hex digits nor `??`.
     #[error("byte pattern entry {0:?} is not two hex digits or `??`")]
     InvalidByte(String),
+    /// No byte.
     #[error("byte pattern must have at least one entry")]
     EmptyByteArray,
 }

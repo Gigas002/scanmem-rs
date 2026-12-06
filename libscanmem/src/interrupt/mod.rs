@@ -13,6 +13,7 @@ use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering};
 pub struct StopFlag(Arc<AtomicBool>);
 
 impl StopFlag {
+    /// A flag nobody has set.
     pub fn new() -> Self {
         Self::default()
     }
@@ -63,6 +64,7 @@ struct Counters {
 pub struct ScanProgress(Arc<Counters>);
 
 impl ScanProgress {
+    /// Counters at zero.
     pub fn new() -> Self {
         Self::default()
     }

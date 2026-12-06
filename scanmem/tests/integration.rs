@@ -18,10 +18,17 @@ fn fake_target_path() -> PathBuf {
         .join("fake_target")
 }
 
+/// The `scanmem` binary, by the path Cargo compiled into this test. Unlike
+/// `Command::cargo_bin`, which looks it up when the test runs (through a variable only
+/// `cargo test` sets, or the target directory's layout), this also works when the test
+/// binary runs by itself, as `scripts/stress.sh` runs it.
+fn scanmem() -> Command {
+    Command::new(env!("CARGO_BIN_EXE_scanmem"))
+}
+
 #[test]
 fn exec_help_prints_the_verb_table() {
-    Command::cargo_bin("scanmem")
-        .unwrap()
+    scanmem()
         .args(["--exec", "help"])
         .assert()
         .success()
@@ -30,17 +37,12 @@ fn exec_help_prints_the_verb_table() {
 
 #[test]
 fn exec_runs_multiple_semicolon_separated_commands() {
-    Command::cargo_bin("scanmem")
-        .unwrap()
-        .args(["--exec", "help; help"])
-        .assert()
-        .success();
+    scanmem().args(["--exec", "help; help"]).assert().success();
 }
 
 #[test]
 fn exec_stops_at_quit_and_ignores_trailing_commands() {
-    Command::cargo_bin("scanmem")
-        .unwrap()
+    scanmem()
         .args(["--exec", "help; quit; bogus"])
         .assert()
         .success();
@@ -48,8 +50,7 @@ fn exec_stops_at_quit_and_ignores_trailing_commands() {
 
 #[test]
 fn exec_reports_failure_on_unknown_command() {
-    Command::cargo_bin("scanmem")
-        .unwrap()
+    scanmem()
         .args(["--exec", "bogus"])
         .assert()
         .failure()
@@ -59,8 +60,7 @@ fn exec_reports_failure_on_unknown_command() {
 #[test]
 fn exec_stops_when_attaching_fails_and_says_why() {
     // Above any pid_max (at most 2^22), so never a real process.
-    Command::cargo_bin("scanmem")
-        .unwrap()
+    scanmem()
         .args(["--pid", "2147483647", "--exec", "snapshot"])
         .assert()
         .failure()
@@ -70,8 +70,7 @@ fn exec_stops_when_attaching_fails_and_says_why() {
 
 #[test]
 fn exec_reports_failure_when_a_command_is_not_attached() {
-    Command::cargo_bin("scanmem")
-        .unwrap()
+    scanmem()
         .args(["--exec", "list"])
         .assert()
         .failure()
@@ -108,8 +107,7 @@ fn exec_attaches_scans_writes_and_verifies_via_target_stdout() {
         pid = child.id(),
     );
 
-    Command::cargo_bin("scanmem")
-        .unwrap()
+    scanmem()
         .args(["--exec", &script])
         .assert()
         .success()

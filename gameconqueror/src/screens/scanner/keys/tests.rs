@@ -1,0 +1,626 @@
+use ratatui::crossterm::event::{KeyCode, KeyEvent, KeyModifiers};
+
+use super::{self as input, keymap};
+#[cfg(feature = "cheat-list")]
+use crate::screens::scanner::PathPromptKind;
+use crate::screens::scanner::{Focus, Msg, ScannerScreen, StatusLevel, update};
+
+#[test]
+fn global_bindings_match_the_documented_table() {
+    let cases = [
+        (
+            KeyEvent::new(KeyCode::Tab, KeyModifiers::NONE),
+            Msg::FocusNext,
+        ),
+        (
+            KeyEvent::new(KeyCode::BackTab, KeyModifiers::SHIFT),
+            Msg::FocusPrev,
+        ),
+        (
+            KeyEvent::new(KeyCode::Char('?'), KeyModifiers::NONE),
+            Msg::ShowHelp,
+        ),
+        (
+            KeyEvent::new(KeyCode::F(1), KeyModifiers::NONE),
+            Msg::ShowHelp,
+        ),
+        (
+            KeyEvent::new(KeyCode::Char('q'), KeyModifiers::CONTROL),
+            Msg::Quit,
+        ),
+        (
+            KeyEvent::new(KeyCode::Char('d'), KeyModifiers::CONTROL),
+            Msg::Detach,
+        ),
+        (
+            KeyEvent::new(KeyCode::Esc, KeyModifiers::NONE),
+            Msg::Dismiss,
+        ),
+    ];
+
+    for (key, expected) in cases {
+        assert_eq!(keymap::lookup_global(key), Some(expected));
+    }
+}
+
+#[test]
+fn global_bindings_include_directional_focus_and_expand() {
+    use crate::screens::scanner::Direction;
+
+    let cases = [
+        (
+            KeyEvent::new(KeyCode::Left, KeyModifiers::CONTROL),
+            Msg::FocusDirection(Direction::Left),
+        ),
+        (
+            KeyEvent::new(KeyCode::Right, KeyModifiers::CONTROL),
+            Msg::FocusDirection(Direction::Right),
+        ),
+        (
+            KeyEvent::new(KeyCode::Up, KeyModifiers::CONTROL),
+            Msg::FocusDirection(Direction::Up),
+        ),
+        (
+            KeyEvent::new(KeyCode::Down, KeyModifiers::CONTROL),
+            Msg::FocusDirection(Direction::Down),
+        ),
+        (
+            KeyEvent::new(KeyCode::Char('e'), KeyModifiers::CONTROL),
+            Msg::ToggleExpand,
+        ),
+    ];
+
+    for (key, expected) in cases {
+        assert_eq!(keymap::lookup_global(key), Some(expected));
+    }
+}
+
+#[test]
+fn ctrl_up_while_searching_falls_through_to_focus_direction_instead_of_selecting() {
+    let mut state = ScannerScreen::default();
+    update(&mut state, Msg::ToggleSearch);
+    assert_eq!(state.focus(), Focus::ProcessPicker);
+
+    input::handle_key(
+        &mut state,
+        KeyEvent::new(KeyCode::Up, KeyModifiers::CONTROL),
+    );
+
+    // No panel above the Process Picker, so FocusDirection(Up) is a no-op — but crucially it must
+    // *not* have been swallowed as Msg::SelectPrev by the search-mode input handler.
+    assert_eq!(state.focus(), Focus::ProcessPicker);
+
+    input::handle_key(
+        &mut state,
+        KeyEvent::new(KeyCode::Right, KeyModifiers::CONTROL),
+    );
+    assert_eq!(state.focus(), Focus::ScanPanel);
+}
+
+#[test]
+fn process_picker_bindings_match_the_documented_table() {
+    let cases = [
+        (
+            KeyEvent::new(KeyCode::Up, KeyModifiers::NONE),
+            Msg::SelectPrev,
+        ),
+        (
+            KeyEvent::new(KeyCode::Down, KeyModifiers::NONE),
+            Msg::SelectNext,
+        ),
+        (
+            KeyEvent::new(KeyCode::Char('/'), KeyModifiers::NONE),
+            Msg::ToggleSearch,
+        ),
+    ];
+
+    for (key, expected) in cases {
+        assert_eq!(
+            keymap::lookup_focus(Focus::ProcessPicker, key),
+            Some(expected)
+        );
+    }
+}
+
+#[test]
+fn scan_panel_bindings_match_the_documented_table() {
+    let cases = [
+        (
+            KeyEvent::new(KeyCode::Char('t'), KeyModifiers::NONE),
+            Msg::CycleScanDataType,
+        ),
+        (
+            KeyEvent::new(KeyCode::Char('m'), KeyModifiers::NONE),
+            Msg::CycleScanMatchType,
+        ),
+        (
+            KeyEvent::new(KeyCode::Char('/'), KeyModifiers::NONE),
+            Msg::ToggleSearch,
+        ),
+        (
+            KeyEvent::new(KeyCode::Char('s'), KeyModifiers::NONE),
+            Msg::RunScan,
+        ),
+        (
+            KeyEvent::new(KeyCode::Char('n'), KeyModifiers::NONE),
+            Msg::NewScan,
+        ),
+        (
+            KeyEvent::new(KeyCode::Char('r'), KeyModifiers::NONE),
+            Msg::RefreshMatches,
+        ),
+    ];
+
+    for (key, expected) in cases {
+        assert_eq!(keymap::lookup_focus(Focus::ScanPanel, key), Some(expected));
+    }
+}
+
+#[test]
+fn match_view_bindings_match_the_documented_table() {
+    let cases = [
+        (
+            KeyEvent::new(KeyCode::Up, KeyModifiers::NONE),
+            Msg::SelectPrev,
+        ),
+        (
+            KeyEvent::new(KeyCode::Char('k'), KeyModifiers::NONE),
+            Msg::SelectPrev,
+        ),
+        (
+            KeyEvent::new(KeyCode::Down, KeyModifiers::NONE),
+            Msg::SelectNext,
+        ),
+        (
+            KeyEvent::new(KeyCode::Char('j'), KeyModifiers::NONE),
+            Msg::SelectNext,
+        ),
+        (
+            KeyEvent::new(KeyCode::Char('o'), KeyModifiers::NONE),
+            Msg::CycleMatchSort,
+        ),
+        (
+            KeyEvent::new(KeyCode::Char('/'), KeyModifiers::NONE),
+            Msg::ToggleSearch,
+        ),
+    ];
+
+    for (key, expected) in cases {
+        assert_eq!(keymap::lookup_focus(Focus::MatchView, key), Some(expected));
+    }
+}
+
+#[test]
+#[cfg(feature = "hex-view")]
+fn hex_view_bindings_match_the_documented_table() {
+    let cases = [
+        (
+            KeyEvent::new(KeyCode::Left, KeyModifiers::NONE),
+            Msg::MoveHexCursor(-1),
+        ),
+        (
+            KeyEvent::new(KeyCode::Right, KeyModifiers::NONE),
+            Msg::MoveHexCursor(1),
+        ),
+        (
+            KeyEvent::new(KeyCode::Up, KeyModifiers::NONE),
+            Msg::MoveHexCursor(-(crate::screens::scanner::HEX_BYTES_PER_ROW as isize)),
+        ),
+        (
+            KeyEvent::new(KeyCode::Down, KeyModifiers::NONE),
+            Msg::MoveHexCursor(crate::screens::scanner::HEX_BYTES_PER_ROW as isize),
+        ),
+        (
+            KeyEvent::new(KeyCode::Enter, KeyModifiers::NONE),
+            Msg::CommitHexEdit,
+        ),
+    ];
+
+    for (key, expected) in cases {
+        assert_eq!(keymap::lookup_focus(Focus::HexView, key), Some(expected));
+    }
+}
+
+#[test]
+fn unbound_keys_return_none_from_both_lookups() {
+    assert_eq!(
+        keymap::lookup_global(KeyEvent::new(KeyCode::Char('x'), KeyModifiers::NONE)),
+        None
+    );
+    assert_eq!(
+        keymap::lookup_focus(
+            Focus::ScanPanel,
+            KeyEvent::new(KeyCode::Up, KeyModifiers::NONE)
+        ),
+        None
+    );
+}
+
+#[test]
+fn typing_while_searching_appends_to_the_filter() {
+    let mut state = ScannerScreen::default();
+    update(&mut state, Msg::ToggleSearch);
+
+    input::handle_key(
+        &mut state,
+        KeyEvent::new(KeyCode::Char('a'), KeyModifiers::NONE),
+    );
+    input::handle_key(
+        &mut state,
+        KeyEvent::new(KeyCode::Char('b'), KeyModifiers::NONE),
+    );
+
+    assert_eq!(state.process_filter(), "ab");
+}
+
+#[test]
+fn backspace_while_searching_removes_the_last_character() {
+    let mut state = ScannerScreen::default();
+    update(&mut state, Msg::ToggleSearch);
+    input::handle_key(
+        &mut state,
+        KeyEvent::new(KeyCode::Char('a'), KeyModifiers::NONE),
+    );
+
+    input::handle_key(
+        &mut state,
+        KeyEvent::new(KeyCode::Backspace, KeyModifiers::NONE),
+    );
+
+    assert_eq!(state.process_filter(), "");
+}
+
+#[test]
+fn enter_while_searching_exits_search_and_keeps_the_filter() {
+    let mut state = ScannerScreen::default();
+    update(&mut state, Msg::ToggleSearch);
+    input::handle_key(
+        &mut state,
+        KeyEvent::new(KeyCode::Char('a'), KeyModifiers::NONE),
+    );
+
+    input::handle_key(
+        &mut state,
+        KeyEvent::new(KeyCode::Enter, KeyModifiers::NONE),
+    );
+
+    assert!(!state.search_active());
+    assert_eq!(state.process_filter(), "a");
+}
+
+#[test]
+fn escape_while_searching_clears_the_filter_and_exits_search() {
+    let mut state = ScannerScreen::default();
+    update(&mut state, Msg::ToggleSearch);
+    input::handle_key(
+        &mut state,
+        KeyEvent::new(KeyCode::Char('a'), KeyModifiers::NONE),
+    );
+
+    input::handle_key(&mut state, KeyEvent::new(KeyCode::Esc, KeyModifiers::NONE));
+
+    assert!(!state.search_active());
+    assert_eq!(state.process_filter(), "");
+}
+
+#[test]
+fn tab_cycles_focus_even_outside_search_mode() {
+    let mut state = ScannerScreen::default();
+
+    input::handle_key(&mut state, KeyEvent::new(KeyCode::Tab, KeyModifiers::NONE));
+
+    assert_eq!(state.focus(), Focus::ScanPanel);
+}
+
+#[test]
+fn typing_while_editing_the_scan_value_appends_to_the_input() {
+    let mut state = ScannerScreen::default();
+    update(&mut state, Msg::FocusNext);
+    assert_eq!(state.focus(), Focus::ScanPanel);
+    update(&mut state, Msg::ToggleSearch);
+
+    input::handle_key(
+        &mut state,
+        KeyEvent::new(KeyCode::Char('4'), KeyModifiers::NONE),
+    );
+    input::handle_key(
+        &mut state,
+        KeyEvent::new(KeyCode::Char('2'), KeyModifiers::NONE),
+    );
+
+    assert_eq!(state.scan_input(), "42");
+}
+
+#[test]
+fn escape_while_editing_the_scan_value_clears_it_and_exits_search() {
+    let mut state = ScannerScreen::default();
+    update(&mut state, Msg::FocusNext);
+    update(&mut state, Msg::ToggleSearch);
+    input::handle_key(
+        &mut state,
+        KeyEvent::new(KeyCode::Char('4'), KeyModifiers::NONE),
+    );
+
+    input::handle_key(&mut state, KeyEvent::new(KeyCode::Esc, KeyModifiers::NONE));
+
+    assert!(!state.search_active());
+    assert_eq!(state.scan_input(), "");
+}
+
+#[test]
+fn typing_while_editing_the_match_filter_appends_to_the_query() {
+    let mut state = ScannerScreen::default();
+    update(&mut state, Msg::FocusNext);
+    update(&mut state, Msg::FocusNext);
+    assert_eq!(state.focus(), Focus::MatchView);
+    update(&mut state, Msg::ToggleSearch);
+
+    input::handle_key(
+        &mut state,
+        KeyEvent::new(KeyCode::Char('d'), KeyModifiers::NONE),
+    );
+    input::handle_key(
+        &mut state,
+        KeyEvent::new(KeyCode::Char('e'), KeyModifiers::NONE),
+    );
+
+    assert_eq!(state.match_filter(), "de");
+}
+
+#[test]
+fn escape_while_editing_the_match_filter_clears_it_and_exits_search() {
+    let mut state = ScannerScreen::default();
+    update(&mut state, Msg::FocusNext);
+    update(&mut state, Msg::FocusNext);
+    update(&mut state, Msg::ToggleSearch);
+    input::handle_key(
+        &mut state,
+        KeyEvent::new(KeyCode::Char('d'), KeyModifiers::NONE),
+    );
+
+    input::handle_key(&mut state, KeyEvent::new(KeyCode::Esc, KeyModifiers::NONE));
+
+    assert!(!state.search_active());
+    assert_eq!(state.match_filter(), "");
+}
+
+#[test]
+fn enter_on_the_process_picker_attaches_to_the_selected_process() {
+    let mut state = ScannerScreen::default();
+    update(&mut state, Msg::RefreshProcessList);
+    assert!(
+        !state.processes().is_empty(),
+        "expected /proc to list at least one process"
+    );
+
+    input::handle_key(
+        &mut state,
+        KeyEvent::new(KeyCode::Enter, KeyModifiers::NONE),
+    );
+
+    assert!(
+        state.status().is_some(),
+        "expected Attach to report a status"
+    );
+}
+
+#[test]
+#[cfg(feature = "hex-view")]
+fn h_on_match_view_without_a_session_does_not_focus_the_hex_view() {
+    let mut state = ScannerScreen::default();
+    update(&mut state, Msg::FocusNext);
+    update(&mut state, Msg::FocusNext);
+    assert_eq!(state.focus(), Focus::MatchView);
+
+    input::handle_key(
+        &mut state,
+        KeyEvent::new(KeyCode::Char('h'), KeyModifiers::NONE),
+    );
+
+    assert_eq!(state.focus(), Focus::MatchView);
+}
+
+#[test]
+#[cfg(feature = "hex-view")]
+fn typing_hex_digits_on_the_hex_view_composes_the_byte_edit_and_ignores_non_hex_chars() {
+    let mut state = ScannerScreen::default();
+    while state.focus() != Focus::HexView {
+        update(&mut state, Msg::FocusNext);
+    }
+
+    input::handle_key(
+        &mut state,
+        KeyEvent::new(KeyCode::Char('z'), KeyModifiers::NONE),
+    );
+    assert_eq!(state.hex_edit_input(), "");
+
+    input::handle_key(
+        &mut state,
+        KeyEvent::new(KeyCode::Char('3'), KeyModifiers::NONE),
+    );
+    input::handle_key(
+        &mut state,
+        KeyEvent::new(KeyCode::Char('f'), KeyModifiers::NONE),
+    );
+    assert_eq!(state.hex_edit_input(), "3f");
+
+    // A third digit is ignored once two are already composed.
+    input::handle_key(
+        &mut state,
+        KeyEvent::new(KeyCode::Char('1'), KeyModifiers::NONE),
+    );
+    assert_eq!(state.hex_edit_input(), "3f");
+
+    input::handle_key(
+        &mut state,
+        KeyEvent::new(KeyCode::Backspace, KeyModifiers::NONE),
+    );
+    assert_eq!(state.hex_edit_input(), "3");
+}
+
+#[test]
+fn any_key_dismisses_the_error_dialog_and_is_otherwise_swallowed() {
+    let mut state = ScannerScreen::default();
+    update(&mut state, Msg::Attach(0));
+    assert!(state.error_dialog_visible());
+    let focus_before = state.focus();
+
+    // A key that would normally cycle focus (`Tab`) is swallowed by the dialog instead.
+    input::handle_key(&mut state, KeyEvent::new(KeyCode::Tab, KeyModifiers::NONE));
+
+    assert!(!state.error_dialog_visible());
+    assert_eq!(state.focus(), focus_before);
+    // The status text itself is untouched — only the dialog closes.
+    assert_eq!(state.status().unwrap().level, StatusLevel::Error);
+}
+
+#[test]
+#[cfg(feature = "cheat-list")]
+fn cheat_view_bindings_match_the_documented_table() {
+    let cases = [
+        (
+            KeyEvent::new(KeyCode::Up, KeyModifiers::NONE),
+            Msg::SelectPrev,
+        ),
+        (
+            KeyEvent::new(KeyCode::Char('k'), KeyModifiers::NONE),
+            Msg::SelectPrev,
+        ),
+        (
+            KeyEvent::new(KeyCode::Down, KeyModifiers::NONE),
+            Msg::SelectNext,
+        ),
+        (
+            KeyEvent::new(KeyCode::Char('j'), KeyModifiers::NONE),
+            Msg::SelectNext,
+        ),
+    ];
+
+    for (key, expected) in cases {
+        assert_eq!(keymap::lookup_focus(Focus::CheatView, key), Some(expected));
+    }
+}
+
+#[test]
+#[cfg(feature = "cheat-list")]
+fn global_bindings_include_save_and_load_cheat_list() {
+    assert_eq!(
+        keymap::lookup_global(KeyEvent::new(KeyCode::Char('s'), KeyModifiers::CONTROL)),
+        Some(Msg::SaveCheatList)
+    );
+    assert_eq!(
+        keymap::lookup_global(KeyEvent::new(KeyCode::Char('l'), KeyModifiers::CONTROL)),
+        Some(Msg::LoadCheatList)
+    );
+}
+
+#[test]
+#[cfg(feature = "cheat-list")]
+fn space_toggles_freeze_on_the_selected_cheat() {
+    let mut state = ScannerScreen::default();
+    update(
+        &mut state,
+        Msg::AddCheat {
+            address: 0x1000,
+            description: String::new(),
+            value: libscanmem::value::Value::U32(100),
+        },
+    );
+    update(&mut state, Msg::FocusNext);
+    update(&mut state, Msg::FocusNext);
+    update(&mut state, Msg::FocusNext);
+    assert_eq!(state.focus(), Focus::CheatView);
+
+    input::handle_key(
+        &mut state,
+        KeyEvent::new(KeyCode::Char(' '), KeyModifiers::NONE),
+    );
+
+    assert!(state.cheats()[0].frozen);
+}
+
+#[test]
+#[cfg(feature = "cheat-list")]
+fn e_begins_editing_the_selected_cheat_value() {
+    let mut state = ScannerScreen::default();
+    update(
+        &mut state,
+        Msg::AddCheat {
+            address: 0x1000,
+            description: String::new(),
+            value: libscanmem::value::Value::U32(100),
+        },
+    );
+    update(&mut state, Msg::FocusNext);
+    update(&mut state, Msg::FocusNext);
+    update(&mut state, Msg::FocusNext);
+    assert_eq!(state.focus(), Focus::CheatView);
+
+    input::handle_key(
+        &mut state,
+        KeyEvent::new(KeyCode::Char('e'), KeyModifiers::NONE),
+    );
+
+    assert!(state.search_active());
+    assert_eq!(state.cheat_value_input(), "100");
+}
+
+#[test]
+#[cfg(feature = "cheat-list")]
+fn a_on_match_view_without_a_session_does_not_add_a_cheat() {
+    let mut state = ScannerScreen::default();
+    update(&mut state, Msg::FocusNext);
+    update(&mut state, Msg::FocusNext);
+    assert_eq!(state.focus(), Focus::MatchView);
+
+    input::handle_key(
+        &mut state,
+        KeyEvent::new(KeyCode::Char('a'), KeyModifiers::NONE),
+    );
+
+    assert!(state.cheats().is_empty());
+}
+
+#[test]
+#[cfg(all(feature = "cheat-list", feature = "hex-view"))]
+fn h_on_cheat_view_without_a_session_does_not_focus_the_hex_view() {
+    let mut state = ScannerScreen::default();
+    update(
+        &mut state,
+        Msg::AddCheat {
+            address: 0x1000,
+            description: String::new(),
+            value: libscanmem::value::Value::U32(100),
+        },
+    );
+    update(&mut state, Msg::FocusNext);
+    update(&mut state, Msg::FocusNext);
+    update(&mut state, Msg::FocusNext);
+    assert_eq!(state.focus(), Focus::CheatView);
+
+    input::handle_key(
+        &mut state,
+        KeyEvent::new(KeyCode::Char('h'), KeyModifiers::NONE),
+    );
+
+    assert_eq!(state.focus(), Focus::CheatView);
+}
+
+#[test]
+#[cfg(feature = "cheat-list")]
+fn path_prompt_key_composes_input_and_confirms_on_enter() {
+    let mut state = ScannerScreen::default();
+    update(&mut state, Msg::LoadCheatList);
+    assert_eq!(state.path_prompt(), Some(PathPromptKind::Load));
+
+    input::handle_key(
+        &mut state,
+        KeyEvent::new(KeyCode::Char('x'), KeyModifiers::NONE),
+    );
+    assert_eq!(state.path_input(), "x");
+
+    input::handle_key(&mut state, KeyEvent::new(KeyCode::Esc, KeyModifiers::NONE));
+
+    assert!(state.path_prompt().is_none());
+    assert_eq!(state.path_input(), "");
+}

@@ -1,118 +1,84 @@
-//! Ratatui shell: terminal lifecycle (raw mode, alternate screen, panic recovery) and the
-//! top-level event loop. Panel-specific rendering lives in sibling files (`layout.rs`, ...).
-
-#[cfg(feature = "cheat-list")]
-mod cheat_view;
-mod error_dialog;
-mod help_overlay;
-#[cfg(feature = "hex-view")]
-mod hex_view;
-mod input;
-mod keymap;
-mod layout;
-mod match_view;
-mod process_picker;
-mod scan_panel;
-mod theme;
+//! The terminal UI's loop, over two ports: the [`Terminal`] (drawing the screen, reading keys)
+//! and the [`Clock`] (when the next tick is due). The real ones are in `app::tui`; tests drive
+//! the loop with fakes, so no test needs a terminal or waits on time.
 
 use std::io;
-use std::process::ExitCode;
 use std::time::{Duration, Instant};
 
-use ratatui::Terminal;
-use ratatui::backend::CrosstermBackend;
-use ratatui::crossterm::event::{self, Event};
-use ratatui::crossterm::execute;
-use ratatui::crossterm::terminal::{
-    EnterAlternateScreen, LeaveAlternateScreen, disable_raw_mode, enable_raw_mode,
-};
-use ratatui::style::Style;
+use ratatui::crossterm::event::KeyEvent;
 
-use crate::app::{AppState, Msg};
-use crate::settings::Settings;
+use crate::screens::scanner::{Msg, ScannerScreen, keys, update};
 
-/// The border style every panel renderer applies to its `Block`: [`theme::theme`]'s
-/// `focused_border` when `focused` (the grid's currently focused tile, or the sole panel shown
-/// while expanded), plain otherwise — the only visual cue distinguishing panels in the
-/// always-visible grid `ui/layout.rs` renders.
-pub(crate) fn panel_border_style(focused: bool) -> Style {
-    if focused {
-        theme::theme().focused_border
-    } else {
-        Style::default()
-    }
+#[cfg(test)]
+mod tests;
+
+/// Where the screen is drawn and keys come from.
+pub trait Terminal {
+    /// Draws `screen`.
+    ///
+    /// # Errors
+    ///
+    /// Writing to the terminal failed.
+    fn draw(&mut self, screen: &ScannerScreen) -> io::Result<()>;
+
+    /// The next key pressed within `timeout`; `None` when none was (or another event came, such
+    /// as a resize, which the next draw takes care of).
+    ///
+    /// # Errors
+    ///
+    /// Reading the terminal's events failed.
+    fn poll_key(&mut self, timeout: Duration) -> io::Result<Option<KeyEvent>>;
 }
 
-/// Enters raw mode + the alternate screen on construction, restores the terminal on drop —
-/// covers both clean exits and unwinding panics without leaving the terminal broken.
-struct TerminalGuard;
-
-impl TerminalGuard {
-    fn enter() -> io::Result<Self> {
-        enable_raw_mode()?;
-        execute!(io::stdout(), EnterAlternateScreen)?;
-        Ok(Self)
-    }
+/// What time it is.
+pub trait Clock {
+    /// Now.
+    fn now(&self) -> Instant;
 }
 
-impl Drop for TerminalGuard {
-    fn drop(&mut self) {
-        let _ = disable_raw_mode();
-        let _ = execute!(io::stdout(), LeaveAlternateScreen);
-    }
+/// The loop's ports.
+pub struct Ports<'a> {
+    /// The terminal.
+    pub terminal: &'a mut dyn Terminal,
+    /// The clock.
+    pub clock: &'a dyn Clock,
 }
 
-/// Installs a panic hook that restores the terminal *before* the default hook prints the panic,
-/// so a panic mid-render never leaves the shell in raw mode / the alternate screen. Also logs the
-/// panic through `tracing` — the default hook only prints to stderr, which is easy to lose if the
-/// terminal that ran gameconqueror closed before anyone read it, but `tracing`'s sink is a file
-/// that survives that.
-fn install_panic_hook() {
-    let default_hook = std::panic::take_hook();
-    std::panic::set_hook(Box::new(move |info| {
-        let _ = disable_raw_mode();
-        let _ = execute!(io::stdout(), LeaveAlternateScreen);
-        tracing::error!(%info, "panic");
-        default_hook(info);
-    }));
-}
+/// Runs the loop until the user quits: draws, waits for a key until the next tick is due,
+/// handles it, ticks every `poll_interval` (rewriting frozen cheats), and polls a running scan
+/// every turn so its progress shows while it runs.
+///
+/// # Errors
+///
+/// A port failed to draw or to read keys.
+pub fn run(screen: &mut ScannerScreen, ports: Ports, poll_interval: Duration) -> io::Result<()> {
+    let Ports { terminal, clock } = ports;
+    let mut next_tick = clock.now() + poll_interval;
+    loop {
+        terminal.draw(screen)?;
 
-/// Runs the `ratatui` shell: process picker, status bar, quitting cleanly on `Ctrl+Q`.
-pub fn run(state: &mut AppState, settings: &Settings) -> ExitCode {
-    install_panic_hook();
-    crate::app::update(state, Msg::RefreshProcessList);
+        let timeout = next_tick.saturating_duration_since(clock.now());
+        if let Some(key) = terminal.poll_key(timeout)? {
+            keys::handle_key(screen, key);
+        }
 
-    #[cfg(feature = "config")]
-    let resolved_theme = theme::Theme::resolve(Some(&settings.theme));
-    #[cfg(not(feature = "config"))]
-    let resolved_theme = theme::Theme::resolve();
-    match resolved_theme {
-        Ok(resolved) => theme::init(resolved),
-        Err(err) => {
-            eprintln!("gameconqueror: {err}");
-            return ExitCode::FAILURE;
+        let now = clock.now();
+        if now >= next_tick {
+            #[cfg(feature = "cheat-list")]
+            update(screen, Msg::Tick);
+            next_tick = next_tick_after(next_tick, now, poll_interval);
+        }
+
+        if screen.is_scanning() {
+            update(screen, Msg::PollScan);
+        }
+
+        if screen.should_quit() {
+            break;
         }
     }
 
-    let guard = match TerminalGuard::enter() {
-        Ok(guard) => guard,
-        Err(err) => {
-            eprintln!("gameconqueror: failed to initialize terminal: {err}");
-            return ExitCode::FAILURE;
-        }
-    };
-
-    let poll_interval = Duration::from_millis(settings.poll_interval_ms);
-    let result = run_event_loop(state, poll_interval);
-    drop(guard);
-
-    match result {
-        Ok(()) => ExitCode::SUCCESS,
-        Err(err) => {
-            eprintln!("gameconqueror: {err}");
-            ExitCode::FAILURE
-        }
-    }
+    Ok(())
 }
 
 /// The tick to schedule after the one due at `due` ran at `now`: one `interval` later, or one
@@ -121,42 +87,3 @@ fn next_tick_after(due: Instant, now: Instant, interval: Duration) -> Instant {
     let next = due + interval;
     if next <= now { now + interval } else { next }
 }
-
-fn run_event_loop(state: &mut AppState, poll_interval: Duration) -> io::Result<()> {
-    let backend = CrosstermBackend::new(io::stdout());
-    let mut terminal = Terminal::new(backend)?;
-
-    let mut next_tick = Instant::now() + poll_interval;
-    loop {
-        terminal.draw(|frame| layout::render(frame, state))?;
-
-        let timeout = next_tick.saturating_duration_since(Instant::now());
-        if event::poll(timeout)?
-            && let Event::Key(key) = event::read()?
-        {
-            input::handle_key(state, key);
-        }
-
-        // On schedule whether or not keys arrive: a held key used to postpone every tick, and
-        // with it the frozen cheats' rewrites.
-        let now = Instant::now();
-        if now >= next_tick {
-            #[cfg(feature = "cheat-list")]
-            crate::app::update(state, Msg::Tick);
-            next_tick = next_tick_after(next_tick, now, poll_interval);
-        }
-
-        if state.is_scanning() {
-            crate::app::update(state, Msg::PollScan);
-        }
-
-        if state.should_quit() {
-            break;
-        }
-    }
-
-    Ok(())
-}
-
-#[cfg(test)]
-mod tests;

@@ -9,6 +9,7 @@ pub type Result<T> = std::result::Result<T, ScanmemError>;
 /// reporting in `common.c`/`show_message.c` with a typed, matchable error.
 #[derive(Debug, Error)]
 pub enum ScanmemError {
+    /// No process is attached.
     #[error("no process is attached")]
     NotAttached,
     /// The kernel refused access to the process: another user's process, or Yama's
@@ -18,12 +19,16 @@ pub enum ScanmemError {
          /proc/sys/kernel/yama/ptrace_scope; run as root or with CAP_SYS_PTRACE)"
     )]
     PermissionDenied,
+    /// The pid names no process.
     #[error("no such process")]
     NoSuchProcess,
+    /// The process ended while attached.
     #[error("the target process has exited")]
     ProcessExited,
+    /// Reading or writing the process's memory or maps failed.
     #[error(transparent)]
     Io(std::io::Error),
+    /// The scan expression doesn't fit the data type or match type.
     #[error("invalid scan expression: {0}")]
     InvalidExpr(String),
     /// Raw `errno` from a failed `ptrace(2)` call in the unsafe core.
