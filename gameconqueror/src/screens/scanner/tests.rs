@@ -197,7 +197,7 @@ fn an_error_status_opens_the_error_dialog() {
 
 #[test]
 fn an_info_status_does_not_open_the_error_dialog() {
-    let mut state = ScannerScreen::default();
+    let mut state = with_processes();
 
     update(&mut state, Msg::RefreshProcessList);
 
@@ -398,7 +398,7 @@ fn focus_display_names_match_the_status_bar_labels() {
 
 #[test]
 fn refresh_process_list_populates_processes_and_reports_a_count() {
-    let mut state = ScannerScreen::default();
+    let mut state = with_processes();
 
     update(&mut state, Msg::RefreshProcessList);
 
@@ -408,7 +408,7 @@ fn refresh_process_list_populates_processes_and_reports_a_count() {
 
 #[test]
 fn filter_processes_resets_selection_and_filters_by_substring() {
-    let mut state = ScannerScreen::default();
+    let mut state = with_processes();
     update(&mut state, Msg::RefreshProcessList);
 
     update(
@@ -423,13 +423,10 @@ fn filter_processes_resets_selection_and_filters_by_substring() {
 
 #[test]
 fn select_next_and_prev_wrap_around_the_filtered_process_list() {
-    let mut state = ScannerScreen::default();
+    let mut state = with_processes();
     update(&mut state, Msg::RefreshProcessList);
     let len = state.filtered_processes().len();
-    if len < 2 {
-        // Not enough real processes visible in this environment to exercise wraparound.
-        return;
-    }
+    assert_eq!(len, 3);
 
     update(&mut state, Msg::SelectNext);
     assert_eq!(state.process_selected(), 1);
@@ -446,7 +443,7 @@ fn select_next_and_prev_wrap_around_the_filtered_process_list() {
 
 #[test]
 fn select_next_and_prev_are_a_no_op_outside_the_process_picker_focus() {
-    let mut state = ScannerScreen::default();
+    let mut state = with_processes();
     update(&mut state, Msg::RefreshProcessList);
     update(&mut state, Msg::FocusNext);
     assert_eq!(state.focus(), Focus::ScanPanel);
@@ -1084,4 +1081,35 @@ fn a_panicking_scan_hands_the_session_back_and_the_target_resumes() {
     state.detach().expect("detach");
     child.kill().unwrap();
     child.wait().unwrap();
+}
+
+/// Three processes that can't be running (pids above the kernel's limit), instead of the
+/// machine's `/proc`: the tests read only them, and attaching to one touches nothing.
+pub(super) fn fake_processes() -> Vec<ProcessEntry> {
+    ["game", "launcher", "shell"]
+        .iter()
+        .zip(4_194_305u32..)
+        .map(|(name, pid)| ProcessEntry {
+            pid,
+            name: (*name).to_owned(),
+        })
+        .collect()
+}
+
+/// A screen whose Process Picker lists [`fake_processes`].
+pub(super) fn with_processes() -> ScannerScreen {
+    ScannerScreen {
+        list_processes: fake_processes,
+        ..ScannerScreen::default()
+    }
+}
+
+/// The tests listed the machine's real processes from `/proc`, and one attached to the
+/// first of them. The list is a port now; the screen reads `/proc` only by default.
+#[test]
+fn the_process_list_comes_from_its_source() {
+    let mut state = with_processes();
+    update(&mut state, Msg::RefreshProcessList);
+    assert_eq!(state.processes(), fake_processes().as_slice());
+    assert_eq!(state.status().unwrap().text, "3 process(es)");
 }

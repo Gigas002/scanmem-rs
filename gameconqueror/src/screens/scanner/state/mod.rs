@@ -152,6 +152,8 @@ pub struct ScannerScreen {
     #[cfg(feature = "cheat-list")]
     pub(super) path_input: String,
     pub(super) processes: Vec<ProcessEntry>,
+    /// Where the Process Picker's list comes from: `/proc`, or a fixed list in tests.
+    pub(super) list_processes: fn() -> Vec<ProcessEntry>,
     pub(super) process_filter: String,
     pub(super) process_selected: usize,
     pub(super) search_active: bool,
@@ -226,6 +228,7 @@ impl Default for ScannerScreen {
             #[cfg(feature = "cheat-list")]
             path_input: String::new(),
             processes: Vec::new(),
+            list_processes: super::process_list::list_processes,
             process_filter: String::new(),
             process_selected: 0,
             search_active: false,
