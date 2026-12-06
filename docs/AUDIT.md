@@ -154,3 +154,16 @@ and time `scanmem --pid <pid> --exec "scan i32 = 324508639"` (or
 `snapshot`, `scan any = 0; delete 0-999`). Compare match counts of a scan
 repeated on unchanged memory (`scan i32 = 0; scan i32 = 0`): they should be
 equal.
+
+## 9. Audit pass after the architecture refactor (2026-12-07)
+
+Covers what the refactor wrote or moved (scanmem-app's shared scan expressions,
+scanmem-tui-ui, gameconqueror's scanner screen and its loop over ports) and what it noted
+for the audit. Gates green at the three feature levels (260, 356 and 370 tests; 12, 14 and
+15 ignored, the ptrace tests); `scripts/stress.sh 20`: 20 × 10 binaries, 0 failures;
+coverage 74.80 % of lines. The ptrace tests were not run in this pass.
+
+| Finding | Severity | Status |
+| ------- | -------- | ------ |
+| Six scanner tests listed the machine's real processes from `/proc`, one skipped itself with fewer than two, and the attach test attached to the first real process listed. The Process Picker takes its list from a port; the tests give it pids that can't exist. | low | Fixed (76838aa) |
+| CI's deny workflow checked licenses only; the gates check everything. | low | Fixed (308ed89) |
