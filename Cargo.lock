@@ -570,7 +570,7 @@ dependencies = [
 
 [[package]]
 name = "gameconqueror"
-version = "0.2.0"
+version = "0.2.1"
 dependencies = [
  "clap",
  "libc",
@@ -749,7 +749,7 @@ checksum = "b6d2cec3eae94f9f509c767b45932f1ada8350c4bdb85af2fcab4a3c14807981"
 
 [[package]]
 name = "libscanmem"
-version = "0.2.0"
+version = "0.2.1"
 dependencies = [
  "bitflags 2.13.2",
  "libc",
@@ -1457,7 +1457,7 @@ checksum = "9774ba4a74de5f7b1c1451ed6cd5285a32eddb5cccb8cc655a4e50009e06477f"
 
 [[package]]
 name = "scanmem"
-version = "0.2.0"
+version = "0.2.1"
 dependencies = [
  "assert_cmd",
  "clap",
@@ -1473,7 +1473,7 @@ dependencies = [
 
 [[package]]
 name = "scanmem-app"
-version = "0.2.0"
+version = "0.2.1"
 dependencies = [
  "libscanmem",
  "thiserror 2.0.21",
@@ -1481,7 +1481,7 @@ dependencies = [
 
 [[package]]
 name = "scanmem-tui-ui"
-version = "0.2.0"
+version = "0.2.1"
 dependencies = [
  "ratatui",
 ]
