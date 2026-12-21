@@ -71,6 +71,8 @@ the places that need it allow it with their safety argument: libscanmem's `ptrac
 crate follows; `forbid` cannot be lifted where the platform needs it, and those calls have
 no safe form in std or rustix. **Alternatives**: no workspace lint for unsafe code (nothing
 stops it spreading).
+(Since 2026-12-22 `waitpid(2)` and `prctl` go through rustix: see "rustix over libc where it
+can" below.)
 
 ### `scanmem-app` holds the scan expression; the words stay in each frontend
 
@@ -232,4 +234,16 @@ step).
 it; the name says whose look it is, as the other crates' names say what they serve.
 **Alternatives**: keeping `scanmem-tui-ui` (reads as the `scanmem` command's UI, which has
 none).
+
+## 2026-12-22 rustix over libc where it can
+
+**Decision** (the user): system calls go through `rustix` wherever it has them: `waitpid(2)`
+(with `__WALL` as an externally defined flag), the test target's `PR_SET_PTRACER`
+(`set_ptracer`), errno values (`Errno`), and gameconqueror's `O_NOFOLLOW` (`OFlags`).
+`libc` stays in `scanmem-core` only for what rustix doesn't have: `ptrace(2)` with its
+request constants, `__WALL` and `PTRACE_EVENT_STOP`, and one test's `raise(3)` (rustix's
+safe signal call targets the whole process, which a multi-threaded test runner may hand to
+another thread). gameconqueror no longer depends on `libc`. **Why**: safe, typed calls; two
+`unsafe` blocks fewer (`waitpid`, `prctl`). **Alternatives**: keeping `libc` everywhere
+(more `unsafe`, raw integers for flags and errors).
 
