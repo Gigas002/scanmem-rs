@@ -2,8 +2,8 @@
 //! `ratatui`/`crossterm` types appear here; `keys` is responsible for translating raw key
 //! events into these.
 
-use libscanmem::session::ScanExpr;
-use libscanmem::value::Value;
+use scanmem_core::session::ScanExpr;
+use scanmem_core::value::Value;
 
 use crate::screens::scanner::Direction;
 

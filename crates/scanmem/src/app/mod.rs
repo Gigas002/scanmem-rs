@@ -6,10 +6,10 @@ mod script;
 
 use std::process::ExitCode;
 
-use libscanmem::error::ScanmemError;
-use libscanmem::interrupt::StopFlag;
-use libscanmem::session::Session;
 use rustix::process::Pid;
+use scanmem_core::error::ScanmemError;
+use scanmem_core::interrupt::StopFlag;
+use scanmem_core::session::Session;
 
 use crate::commands::formatter;
 use crate::settings::Settings;

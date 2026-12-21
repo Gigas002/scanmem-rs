@@ -6,18 +6,18 @@
 //! `PR_SET_PTRACER`), or `CAP_SYS_PTRACE` above that. Run manually with:
 //!
 //! ```sh
-//! cargo test -p libscanmem --test integration -- --ignored
+//! cargo test -p scanmem-core --test integration -- --ignored
 //! ```
 
 use std::io::{BufRead, BufReader};
 use std::process::{Command, Stdio};
 
-use libscanmem::error::ScanmemError;
-use libscanmem::process::Process;
-use libscanmem::scanroutines::{MatchType, ScanDataType};
-use libscanmem::session::{ScanCriterion, ScanExpr, Session};
-use libscanmem::value::{UserValue, Value, parse_int};
 use rustix::process::Pid;
+use scanmem_core::error::ScanmemError;
+use scanmem_core::process::Process;
+use scanmem_core::scanroutines::{MatchType, ScanDataType};
+use scanmem_core::session::{ScanCriterion, ScanExpr, Session};
+use scanmem_core::value::{UserValue, Value, parse_int};
 
 #[test]
 #[ignore = "spawns a target process; run manually with `--ignored`"]

@@ -8,7 +8,7 @@ use std::process::{Command as StdCommand, Stdio};
 use assert_cmd::Command;
 use predicates::prelude::*;
 
-/// `fake_target` is a `libscanmem` binary, not `scanmem`'s own, so Cargo doesn't expose a
+/// `fake_target` is a `scanmem-core` binary, not `scanmem`'s own, so Cargo doesn't expose a
 /// `CARGO_BIN_EXE_fake_target` env var for it here; it lands next to `scanmem`'s own executable
 /// in the same workspace target directory, since both are built for the same profile.
 fn fake_target_path() -> PathBuf {

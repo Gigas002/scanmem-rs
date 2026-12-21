@@ -1,6 +1,6 @@
 # gameconqueror — usage guide
 
-`gameconqueror` is a keyboard-only **terminal UI** front-end for `libscanmem`: attach to a running
+`gameconqueror` is a keyboard-only **terminal UI** front-end for `scanmem-core`: attach to a running
 process, scan its memory for a value, narrow the match set down, and write new values back —
 without ever leaving the terminal or touching a mouse.
 

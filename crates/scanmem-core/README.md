@@ -1,4 +1,4 @@
-# libscanmem
+# scanmem-core
 
 scanmem-rs's library, without a terminal or a command line: attaching to a process with
 `ptrace(2)`, reading its memory maps, scanning its memory for values and narrowing the

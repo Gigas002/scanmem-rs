@@ -1,9 +1,9 @@
 //! A scan expression from what the user chose and typed: the data type, the match type and
 //! the value text.
 
-use libscanmem::scanroutines::{MatchType, ScanDataType};
-use libscanmem::session::{ScanCriterion, ScanExpr};
-use libscanmem::value::{self, UserValue, ValueParseError};
+use scanmem_core::scanroutines::{MatchType, ScanDataType};
+use scanmem_core::session::{ScanCriterion, ScanExpr};
+use scanmem_core::value::{self, UserValue, ValueParseError};
 use thiserror::Error;
 
 #[cfg(test)]

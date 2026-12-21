@@ -1,6 +1,6 @@
-use libscanmem::scanroutines::{MatchType, ScanDataType};
-use libscanmem::session::{RegionFilter, ScanCriterion, SessionOption};
-use libscanmem::value::{ByteOrWildcard, UserValue, Value, parse_number};
+use scanmem_core::scanroutines::{MatchType, ScanDataType};
+use scanmem_core::session::{RegionFilter, ScanCriterion, SessionOption};
+use scanmem_core::value::{ByteOrWildcard, UserValue, Value, parse_number};
 
 use super::Command;
 use super::formatter;
@@ -162,7 +162,7 @@ fn parses_option() {
     assert_eq!(
         parse("option endianness swapped").unwrap(),
         Command::SetOption(SessionOption::Endianness(
-            libscanmem::scanroutines::Endianness::Swapped
+            scanmem_core::scanroutines::Endianness::Swapped
         ))
     );
     assert_eq!(
@@ -189,7 +189,7 @@ fn unknown_verb_is_rejected() {
 
 #[test]
 fn formats_scan_stats() {
-    use libscanmem::session::ScanStats;
+    use scanmem_core::session::ScanStats;
     assert_eq!(
         formatter::scan_stats(ScanStats { matches: 3 }),
         "3 match(es)"

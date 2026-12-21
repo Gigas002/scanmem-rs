@@ -1,4 +1,4 @@
-use libscanmem::value::Value;
+use scanmem_core::value::Value;
 
 use super::*;
 use crate::testing::text;

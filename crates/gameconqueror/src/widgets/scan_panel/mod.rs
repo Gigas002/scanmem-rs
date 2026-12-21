@@ -1,10 +1,10 @@
 //! Scan Panel: the scan's data type, match type and value input, or a progress gauge while a
 //! scan runs (`screens/scanner/keys` owns the bindings).
 
-use libscanmem::scanroutines::{MatchType, ScanDataType};
 use ratatui::buffer::Buffer;
 use ratatui::layout::Rect;
 use ratatui::widgets::{Paragraph, Widget};
+use scanmem_core::scanroutines::{MatchType, ScanDataType};
 use scanmem_tui_ui::atoms::input;
 use scanmem_tui_ui::molecules::{gauge, panel};
 use scanmem_tui_ui::tokens::theme::Theme;

@@ -3,7 +3,7 @@ name = "scanmem-app"
 version.workspace = true
 edition.workspace = true
 license = "LGPL-3.0-or-later"
-description = "The use cases scanmem and gameconqueror share, over libscanmem"
+description = "The use cases scanmem and gameconqueror share, over scanmem-core"
 keywords.workspace = true
 repository.workspace = true
 readme = "README.md"
@@ -12,5 +12,5 @@ readme = "README.md"
 workspace = true
 
 [dependencies]
-libscanmem = { path = "../libscanmem", version = "0.2.1" }
+scanmem-core = { path = "../scanmem-core", version = "0.2.1" }
 thiserror = { workspace = true }

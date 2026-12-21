@@ -38,7 +38,7 @@ fn a_running_scan_shows_its_progress() {
 
 #[test]
 fn every_type_has_a_label() {
-    use libscanmem::scanroutines::{MatchType, ScanDataType};
+    use scanmem_core::scanroutines::{MatchType, ScanDataType};
     assert_eq!(data_type_label(ScanDataType::ByteArray), "bytes");
     assert_eq!(match_type_label(MatchType::DecreasedBy), "-");
 }

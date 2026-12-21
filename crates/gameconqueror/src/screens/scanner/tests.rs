@@ -1,6 +1,6 @@
-use libscanmem::interrupt::{ScanProgress, StopFlag};
-use libscanmem::scanroutines::{MatchType, ScanDataType};
-use libscanmem::value::Value;
+use scanmem_core::interrupt::{ScanProgress, StopFlag};
+use scanmem_core::scanroutines::{MatchType, ScanDataType};
+use scanmem_core::value::Value;
 
 use super::*;
 
@@ -221,10 +221,10 @@ fn dismiss_error_closes_the_error_dialog_without_clearing_the_status_text() {
 fn operations_that_require_a_session_report_not_attached() {
     for msg in [
         Msg::Detach,
-        Msg::Scan(libscanmem::session::ScanExpr {
-            data_type: libscanmem::scanroutines::ScanDataType::Integer32,
-            match_type: libscanmem::scanroutines::MatchType::Any,
-            criterion: libscanmem::session::ScanCriterion::None,
+        Msg::Scan(scanmem_core::session::ScanExpr {
+            data_type: scanmem_core::scanroutines::ScanDataType::Integer32,
+            match_type: scanmem_core::scanroutines::MatchType::Any,
+            criterion: scanmem_core::session::ScanCriterion::None,
         }),
         Msg::RefreshMatches,
         Msg::Write {

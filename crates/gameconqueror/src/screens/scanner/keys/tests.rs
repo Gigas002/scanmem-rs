@@ -520,7 +520,7 @@ fn space_toggles_freeze_on_the_selected_cheat() {
         Msg::AddCheat {
             address: 0x1000,
             description: String::new(),
-            value: libscanmem::value::Value::U32(100),
+            value: scanmem_core::value::Value::U32(100),
         },
     );
     update(&mut state, Msg::FocusNext);
@@ -545,7 +545,7 @@ fn e_begins_editing_the_selected_cheat_value() {
         Msg::AddCheat {
             address: 0x1000,
             description: String::new(),
-            value: libscanmem::value::Value::U32(100),
+            value: scanmem_core::value::Value::U32(100),
         },
     );
     update(&mut state, Msg::FocusNext);
@@ -587,7 +587,7 @@ fn h_on_cheat_view_without_a_session_does_not_focus_the_hex_view() {
         Msg::AddCheat {
             address: 0x1000,
             description: String::new(),
-            value: libscanmem::value::Value::U32(100),
+            value: scanmem_core::value::Value::U32(100),
         },
     );
     update(&mut state, Msg::FocusNext);

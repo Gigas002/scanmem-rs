@@ -4,7 +4,7 @@
 use std::fs;
 use std::path::Path;
 
-use libscanmem::value::Value;
+use scanmem_core::value::Value;
 use serde::{Deserialize, Serialize};
 use thiserror::Error;
 
@@ -37,7 +37,7 @@ struct CheatEntryFile {
 }
 
 /// On-disk representation of a [`Value`] — a `serde`-derivable mirror, since `Value` itself
-/// lives in `libscanmem` and has no `serde` dependency.
+/// lives in `scanmem-core` and has no `serde` dependency.
 #[derive(Debug, Serialize, Deserialize)]
 enum ValueFile {
     U8(u8),

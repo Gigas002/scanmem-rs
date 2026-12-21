@@ -3,7 +3,7 @@
 
 use std::path::PathBuf;
 
-use libscanmem::scanroutines::{MatchType, ScanDataType};
+use scanmem_core::scanroutines::{MatchType, ScanDataType};
 use thiserror::Error;
 use tracing::level_filters::LevelFilter;
 

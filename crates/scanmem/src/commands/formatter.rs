@@ -4,7 +4,7 @@
 use std::fmt::Display;
 use std::io::IsTerminal;
 
-use libscanmem::session::{MatchView, ScanStats};
+use scanmem_core::session::{MatchView, ScanStats};
 
 const RED: &str = "\x1b[31m";
 const GREEN: &str = "\x1b[32m";

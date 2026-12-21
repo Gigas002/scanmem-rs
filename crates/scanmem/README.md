@@ -1,10 +1,10 @@
 # scanmem
 
 The `scanmem` binary: an interactive command line (or a script on stdin) over
-[libscanmem](../libscanmem/README.md), modelled on C scanmem's commands. How to use it is in
+[scanmem-core](../scanmem-core/README.md), modelled on C scanmem's commands. How to use it is in
 the [README](../../README.md).
 
-May depend on: `libscanmem`, `scanmem-app`; restricted libraries: `clap`,
+May depend on: `scanmem-core`, `scanmem-app`; restricted libraries: `clap`,
 `tracing-subscriber` ([docs/CRATES.md](../../docs/CRATES.md)).
 
 | Module | What |

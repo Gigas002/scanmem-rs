@@ -1,10 +1,10 @@
 //! Parses one REPL/scripted line into a [`Command`] — the clean-slate grammar from the verb
 //! table; no I/O, no `Session` access.
 
-use libscanmem::scanroutines::{Endianness, MatchType, ScanDataType};
-use libscanmem::session::{RegionFilter, SessionOption};
-use libscanmem::value::{self, ByteOrWildcard, Value, ValueParseError};
 use scanmem_app::scan::{self, ExprError};
+use scanmem_core::scanroutines::{Endianness, MatchType, ScanDataType};
+use scanmem_core::session::{RegionFilter, SessionOption};
+use scanmem_core::value::{self, ByteOrWildcard, Value, ValueParseError};
 use thiserror::Error;
 
 use super::Command;

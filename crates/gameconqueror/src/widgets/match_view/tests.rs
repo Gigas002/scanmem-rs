@@ -16,8 +16,8 @@ fn match_view_scrolls_like_a_table_state() {
     assert_eq!(scroll_offset(40, 0, 5, 0), 0);
 }
 
-use libscanmem::value::{MatchFlags, Value};
 use ratatui::style::Modifier;
+use scanmem_core::value::{MatchFlags, Value};
 
 use crate::testing::text;
 

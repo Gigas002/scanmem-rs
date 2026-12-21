@@ -2,7 +2,7 @@
 
 use thiserror::Error;
 
-/// `Result` alias using [`ScanmemError`], for every fallible `libscanmem` operation.
+/// `Result` alias using [`ScanmemError`], for every fallible `scanmem-core` operation.
 pub type Result<T> = std::result::Result<T, ScanmemError>;
 
 /// Every way a `Session` operation can fail — replaces the mixed bool-return/`show_error`

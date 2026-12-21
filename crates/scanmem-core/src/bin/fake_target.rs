@@ -1,10 +1,10 @@
-//! Known-memory-layout helper process for `libscanmem`/`gameconqueror` integration tests —
+//! Known-memory-layout helper process for `scanmem-core`/`gameconqueror` integration tests —
 //! replaces `test/memfake.c`.
 //!
 //! Protocol: prints the address of a known `u32` local, waits (polling the actual memory, not a
 //! cached register) for that value to change from its initial value or for a timeout, then
 //! prints the value it observed and exits. Since attaching no longer freezes the target for the
-//! whole session (only actual scans briefly pause it — see `libscanmem::process::Process::stop`),
+//! whole session (only actual scans briefly pause it — see `scanmem_core::process::Process::stop`),
 //! this process keeps running and polling the whole time it's attached, so a harness that writes
 //! more than one value to it races the plain "changed from initial" check below; pass the final
 //! expected value as `argv[1]` (bare hex, no `0x` prefix) to wait for that exact value instead

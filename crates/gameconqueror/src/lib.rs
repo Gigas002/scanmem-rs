@@ -1,5 +1,5 @@
 //! Library surface for `gameconqueror`'s modules, primarily so `tests/` can exercise
-//! `screens::scanner::update` directly against `libscanmem`'s `fake_target` helper without a terminal
+//! `screens::scanner::update` directly against `scanmem-core`'s `fake_target` helper without a terminal
 //! attached. `main.rs` is a thin wrapper around this crate.
 
 pub mod app;

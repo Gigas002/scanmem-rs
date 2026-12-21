@@ -1,5 +1,5 @@
-//! `screens::scanner::update()` end-to-end against `libscanmem`'s `fake_target` helper — no terminal/`ratatui`
-//! involved, mirroring the intent of `libscanmem`'s and `scanmem`'s own `fake_target` integration
+//! `screens::scanner::update()` end-to-end against `scanmem-core`'s `fake_target` helper — no terminal/`ratatui`
+//! involved, mirroring the intent of `scanmem-core`'s and `scanmem`'s own `fake_target` integration
 //! tests.
 //!
 //! Spawns real processes, so `#[ignore]`d by default. Needs `ptrace_scope` 0 or 1 (the targets
@@ -18,14 +18,14 @@ use std::time::{Duration, Instant};
 #[cfg(feature = "hex-view")]
 use gameconqueror::screens::scanner::Focus;
 use gameconqueror::screens::scanner::{Msg, ScannerScreen, StatusLevel, update};
-use libscanmem::scanroutines::{MatchType, ScanDataType};
+use scanmem_core::scanroutines::{MatchType, ScanDataType};
 #[cfg(feature = "cheat-list")]
-use libscanmem::session::{ScanCriterion, ScanExpr};
-use libscanmem::value::Value;
+use scanmem_core::session::{ScanCriterion, ScanExpr};
+use scanmem_core::value::Value;
 #[cfg(feature = "cheat-list")]
-use libscanmem::value::{UserValue, parse_int};
+use scanmem_core::value::{UserValue, parse_int};
 
-/// `fake_target` is a `libscanmem` binary, not `gameconqueror`'s own, so Cargo doesn't expose a
+/// `fake_target` is a `scanmem-core` binary, not `gameconqueror`'s own, so Cargo doesn't expose a
 /// `CARGO_BIN_EXE_fake_target` env var for it here; it lands next to `gameconqueror`'s own
 /// executable in the same workspace target directory, since both are built for the same profile.
 fn fake_target_path() -> PathBuf {

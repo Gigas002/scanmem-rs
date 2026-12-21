@@ -6,8 +6,8 @@ pub mod parser;
 
 use std::ops::Range;
 
-use libscanmem::session::{ScanExpr, SessionOption};
-use libscanmem::value::Value;
+use scanmem_core::session::{ScanExpr, SessionOption};
+use scanmem_core::value::Value;
 
 /// One parsed REPL/scripted user action.
 #[derive(Debug, Clone, PartialEq)]
@@ -24,7 +24,7 @@ pub enum Command {
     Dump { address: usize, len: usize },
     /// `write <addr> <type> <value>`.
     Write { address: usize, value: Value },
-    /// `delete <selector>` — a raw `libscanmem::sets` index-set expression; resolved against the
+    /// `delete <selector>` — a raw `scanmem_core::sets` index-set expression; resolved against the
     /// live match count at dispatch time, since that bound isn't known while parsing.
     Delete(String),
     /// `option <key> <value>`.

@@ -3,7 +3,7 @@ name = "scanmem"
 version.workspace = true
 edition.workspace = true
 license = "GPL-3.0-or-later"
-description = "Interactive CLI front-end for libscanmem"
+description = "Interactive CLI front-end for scanmem-core"
 keywords.workspace = true
 repository.workspace = true
 
@@ -13,7 +13,7 @@ workspace = true
 [dependencies]
 clap = { version = "4", features = ["derive"] }
 # `signals`: Ctrl-C cancels a running scan instead of ending the REPL.
-libscanmem = { path = "../libscanmem", version = "0.2.1", features = ["signals"] }
+scanmem-core = { path = "../scanmem-core", version = "0.2.1", features = ["signals"] }
 rustix = { version = "1", features = ["process"] }
 scanmem-app = { path = "../scanmem-app", version = "0.2.1" }
 rustyline = { version = "19", default-features = false, features = ["custom-bindings"] }

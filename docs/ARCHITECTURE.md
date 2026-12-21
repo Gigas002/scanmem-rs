@@ -10,7 +10,7 @@ onto this repository.
 
 | Crate | Layer | Owns |
 | ----- | ----- | ---- |
-| `libscanmem` | Domain and its IO | Attaching to a process, its memory maps, scanning and matching values, reading and writing memory, sessions |
+| `scanmem-core` | Domain and its IO | Attaching to a process, its memory maps, scanning and matching values, reading and writing memory, sessions |
 | `scanmem-app` | Use cases | What scanmem and gameconqueror compute the same way from what the user typed (today the scan expression), so neither copies the other; each keeps its own words |
 | `scanmem-tui-ui` | Design system | The terminal's look: `tokens/` (the theme), `atoms/`, `molecules/`, from plain values |
 | `scanmem` | Frontend | The interactive CLI: cli, settings, logger, commands |

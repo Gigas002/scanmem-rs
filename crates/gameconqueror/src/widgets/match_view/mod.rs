@@ -5,11 +5,11 @@
 use std::cell::Cell;
 use std::collections::HashSet;
 
-use libscanmem::session::MatchView;
 use ratatui::buffer::Buffer;
 use ratatui::layout::{Constraint, Rect};
 use ratatui::style::Style;
 use ratatui::widgets::{Cell as TableCell, Row, StatefulWidget, TableState};
+use scanmem_core::session::MatchView;
 use scanmem_tui_ui::molecules::{panel, table};
 use scanmem_tui_ui::tokens::theme::Theme;
 

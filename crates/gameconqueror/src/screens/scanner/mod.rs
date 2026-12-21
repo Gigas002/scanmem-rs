@@ -22,14 +22,14 @@ use std::path::PathBuf;
 use std::sync::mpsc;
 use std::thread;
 
-use libscanmem::error::ScanmemError;
-use libscanmem::scanroutines::{MatchType, ScanDataType};
-use libscanmem::session::{ScanExpr, ScanStats, Session};
-#[cfg(feature = "cheat-list")]
-use libscanmem::value;
-#[cfg(any(feature = "cheat-list", feature = "hex-view"))]
-use libscanmem::value::Value;
 use scanmem_app::scan::{self, ExprError};
+use scanmem_core::error::ScanmemError;
+use scanmem_core::scanroutines::{MatchType, ScanDataType};
+use scanmem_core::session::{ScanExpr, ScanStats, Session};
+#[cfg(feature = "cheat-list")]
+use scanmem_core::value;
+#[cfg(any(feature = "cheat-list", feature = "hex-view"))]
+use scanmem_core::value::Value;
 
 pub use focus::{Direction, Focus};
 pub use msg::Msg;

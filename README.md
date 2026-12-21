@@ -13,5 +13,5 @@ set down as the value changes, and write new values back.
 
 ## License
 
-`libscanmem` is LGPL-3.0-or-later; `scanmem` and `gameconqueror` are GPL-3.0-or-later — see
-[LICENSE-LGPL-3.0](./LICENSE-LGPL-3.0) and [LICENSE-GPL-3.0](./LICENSE-GPL-3.0).
+`scanmem-core` is LGPL-3.0-or-later; `scanmem` and `gameconqueror` are GPL-3.0-or-later —
+see [LICENSE-LGPL-3.0](./LICENSE-LGPL-3.0) and [LICENSE-GPL-3.0](./LICENSE-GPL-3.0).

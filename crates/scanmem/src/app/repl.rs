@@ -3,8 +3,6 @@
 use std::cell::Cell;
 use std::rc::Rc;
 
-use libscanmem::error::ScanmemError;
-use libscanmem::session::{Session, SessionOption};
 use rustyline::completion::Completer;
 use rustyline::error::ReadlineError;
 use rustyline::highlight::Highlighter;
@@ -12,6 +10,8 @@ use rustyline::hint::Hinter;
 use rustyline::history::DefaultHistory;
 use rustyline::validate::Validator;
 use rustyline::{Context, Editor, Helper};
+use scanmem_core::error::ScanmemError;
+use scanmem_core::session::{Session, SessionOption};
 
 use super::AppState;
 use crate::commands::{Command, formatter, parser};
@@ -183,7 +183,7 @@ pub(super) fn dispatch(state: &mut AppState, command: Command) -> String {
 }
 
 /// The match count, noting when Ctrl-C stopped the scan before it covered everything.
-fn scan_result(session: &Session, stats: libscanmem::session::ScanStats) -> String {
+fn scan_result(session: &Session, stats: scanmem_core::session::ScanStats) -> String {
     let text = formatter::scan_stats(stats);
     if session.stop_handle().requested() {
         format!(
@@ -229,7 +229,7 @@ fn delete(state: &mut AppState, selector: &str) -> String {
         return not_attached();
     };
     let size = session.match_count();
-    match libscanmem::sets::parse_index_set(selector, size) {
+    match scanmem_core::sets::parse_index_set(selector, size) {
         Ok(indices) => formatter::deleted(session.delete_matches(&indices)),
         Err(err) => formatter::error(err),
     }

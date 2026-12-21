@@ -1,4 +1,4 @@
-use libscanmem::value::ByteOrWildcard;
+use scanmem_core::value::ByteOrWildcard;
 
 use super::*;
 

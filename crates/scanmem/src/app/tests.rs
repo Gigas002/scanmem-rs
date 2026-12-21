@@ -1,5 +1,5 @@
-use libscanmem::scanroutines::{MatchType, ScanDataType};
-use libscanmem::session::{RegionFilter, ScanCriterion, ScanExpr, SessionOption};
+use scanmem_core::scanroutines::{MatchType, ScanDataType};
+use scanmem_core::session::{RegionFilter, ScanCriterion, ScanExpr, SessionOption};
 
 use super::AppState;
 use super::repl::dispatch;

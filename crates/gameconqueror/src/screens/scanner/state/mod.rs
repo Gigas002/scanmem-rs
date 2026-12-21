@@ -4,12 +4,12 @@
 use std::collections::{HashMap, HashSet};
 use std::sync::mpsc;
 
-use libscanmem::error::ScanmemError;
-use libscanmem::interrupt::{ScanProgress, StopFlag};
-use libscanmem::scanroutines::{MatchType, ScanDataType};
-use libscanmem::session::{MatchView, ScanStats, Session};
-use libscanmem::value::Value;
 use rustix::process::Pid;
+use scanmem_core::error::ScanmemError;
+use scanmem_core::interrupt::{ScanProgress, StopFlag};
+use scanmem_core::scanroutines::{MatchType, ScanDataType};
+use scanmem_core::session::{MatchView, ScanStats, Session};
+use scanmem_core::value::Value;
 #[cfg(feature = "cheat-list")]
 use std::path::PathBuf;
 

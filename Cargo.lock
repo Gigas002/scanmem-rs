@@ -574,10 +574,10 @@ version = "0.2.1"
 dependencies = [
  "clap",
  "libc",
- "libscanmem",
  "ratatui",
  "rustix",
  "scanmem-app",
+ "scanmem-core",
  "scanmem-tui-ui",
  "serde",
  "thiserror 2.0.21",
@@ -746,18 +746,6 @@ name = "libm"
 version = "0.2.16"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "b6d2cec3eae94f9f509c767b45932f1ada8350c4bdb85af2fcab4a3c14807981"
-
-[[package]]
-name = "libscanmem"
-version = "0.2.1"
-dependencies = [
- "bitflags 2.13.2",
- "libc",
- "num-traits",
- "rustix",
- "signal-hook 0.4.6",
- "thiserror 2.0.21",
-]
 
 [[package]]
 name = "line-clipping"
@@ -1461,11 +1449,11 @@ version = "0.2.1"
 dependencies = [
  "assert_cmd",
  "clap",
- "libscanmem",
  "predicates",
  "rustix",
  "rustyline",
  "scanmem-app",
+ "scanmem-core",
  "thiserror 2.0.21",
  "tracing",
  "tracing-subscriber",
@@ -1475,7 +1463,19 @@ dependencies = [
 name = "scanmem-app"
 version = "0.2.1"
 dependencies = [
- "libscanmem",
+ "scanmem-core",
+ "thiserror 2.0.21",
+]
+
+[[package]]
+name = "scanmem-core"
+version = "0.2.1"
+dependencies = [
+ "bitflags 2.13.2",
+ "libc",
+ "num-traits",
+ "rustix",
+ "signal-hook 0.4.6",
  "thiserror 2.0.21",
 ]
 

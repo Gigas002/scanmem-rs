@@ -25,13 +25,13 @@ flowchart TD
         scanmem_app[scanmem-app]
     end
     subgraph l3 [Domain and its IO]
-        libscanmem[libscanmem]
+        scanmem_core[scanmem-core]
     end
 
-    scanmem_app --> libscanmem
-    scanmem --> libscanmem
+    scanmem_app --> scanmem_core
+    scanmem --> scanmem_core
     scanmem --> scanmem_app
-    gameconqueror --> libscanmem
+    gameconqueror --> scanmem_core
     gameconqueror --> scanmem_app
     gameconqueror --> scanmem_tui_ui
 ```
@@ -41,11 +41,11 @@ flowchart TD
 <!-- crates:begin -->
 | Crate | Depends on | Tests also use | Restricted dependencies |
 | ----- | ---------- | -------------- | ----------------------- |
-| `libscanmem` |  |  |  |
-| `scanmem-app` | `libscanmem` |  |  |
+| `scanmem-core` |  |  |  |
+| `scanmem-app` | `scanmem-core` |  |  |
 | `scanmem-tui-ui` |  |  | `ratatui` |
-| `scanmem` | `libscanmem`, `scanmem-app` |  | `clap`, `tracing-subscriber` |
-| `gameconqueror` | `libscanmem`, `scanmem-app`, `scanmem-tui-ui` |  | `clap`, `ratatui`, `toml`, `tracing-subscriber` |
+| `scanmem` | `scanmem-core`, `scanmem-app` |  | `clap`, `tracing-subscriber` |
+| `gameconqueror` | `scanmem-core`, `scanmem-app`, `scanmem-tui-ui` |  | `clap`, `ratatui`, `toml`, `tracing-subscriber` |
 <!-- crates:end -->
 
 - **Depends on**: the workspace crates a crate may use; **Tests also use**: the workspace
@@ -65,7 +65,7 @@ flowchart TD
 
 | Crate | Layer | Owns | Never |
 | ----- | ----- | ---- | ----- |
-| `libscanmem` | Domain and its IO | Attaching to a process, its memory maps, scanning and matching values, reading and writing memory, sessions | the terminal, argument parsing |
+| `scanmem-core` | Domain and its IO | Attaching to a process, its memory maps, scanning and matching values, reading and writing memory, sessions | the terminal, argument parsing |
 | `scanmem-app` | Use cases | What scanmem and gameconqueror compute the same way from what the user typed (today the scan expression), so neither copies the other; each keeps its own words | drawing, argument parsing |
 | `scanmem-tui-ui` | Design system | The terminal's look: `tokens/` (the theme), `atoms/`, `molecules/`, from plain values | domain types; it never depends on a workspace crate |
 | `scanmem` | Frontend | The interactive CLI: cli, settings, logger, commands | scanning logic |

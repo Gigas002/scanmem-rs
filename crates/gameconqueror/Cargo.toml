@@ -3,7 +3,7 @@ name = "gameconqueror"
 version.workspace = true
 edition.workspace = true
 license = "GPL-3.0-or-later"
-description = "Terminal UI front-end for libscanmem"
+description = "Terminal UI front-end for scanmem-core"
 keywords.workspace = true
 repository.workspace = true
 
@@ -13,7 +13,7 @@ workspace = true
 [dependencies]
 clap = { version = "4", features = ["derive"] }
 libc = "0.2"
-libscanmem = { path = "../libscanmem", version = "0.2.1" }
+scanmem-core = { path = "../scanmem-core", version = "0.2.1" }
 scanmem-app = { path = "../scanmem-app", version = "0.2.1" }
 ratatui = { version = "0.30", optional = true }
 scanmem-tui-ui = { path = "../scanmem-tui-ui", version = "0.2.1", optional = true }
