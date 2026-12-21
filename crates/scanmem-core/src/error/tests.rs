@@ -23,14 +23,15 @@ fn display_messages_are_stable() {
         "invalid scan expression: bad expr"
     );
     assert_eq!(
-        ScanmemError::Ptrace(libc::ESRCH).to_string(),
+        ScanmemError::Ptrace(rustix::io::Errno::SRCH.raw_os_error()).to_string(),
         "ptrace failed: No such process (os error 3)"
     );
 }
 
 #[test]
 fn esrch_from_io_means_the_process_exited() {
-    let err: ScanmemError = io::Error::from_raw_os_error(libc::ESRCH).into();
+    let err: ScanmemError =
+        io::Error::from_raw_os_error(rustix::io::Errno::SRCH.raw_os_error()).into();
     assert!(matches!(err, ScanmemError::ProcessExited));
 }
 

@@ -574,7 +574,6 @@ version = "0.2.1"
 dependencies = [
  "clap",
  "gameconqueror-tui-ui",
- "libc",
  "ratatui",
  "rustix",
  "scanmem-app",

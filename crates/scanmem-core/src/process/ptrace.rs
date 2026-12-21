@@ -1,16 +1,17 @@
-//! Raw `ptrace(2)` and `waitpid(2)` calls — the only unsafe code in this crate, limited to
-//! seizing, interrupting and detaching a tracee and waiting for its stop. Reading and writing
-//! memory is safe Rust layered on top in [`super`].
+//! Raw `ptrace(2)` calls — the only unsafe code in this crate, limited to seizing,
+//! interrupting and detaching a tracee — and waiting for its stop (`waitpid(2)` through
+//! `rustix`). Reading and writing memory is safe Rust layered on top in [`super`].
 //!
-//! `libc`'s `ptrace` request constants and call signature are Linux-specific (this crate's only
+//! `rustix` has no `ptrace`, so the requests and their constants come from `libc`; they are
+//! Linux-specific (this crate's only
 //! supported platform, see workspace docs), so the real implementation is gated on
 //! `target_os = "linux"`; other platforms get a stub that reports `ENOSYS` instead of failing to
 //! compile, so the rest of the crate stays buildable for contributors on other host platforms.
 
-// The workspace denies unsafe code; these two calls have no safe form (DECISIONS.md).
+// The workspace denies unsafe code; `ptrace(2)` has no safe form (DECISIONS.md).
 #![allow(unsafe_code)]
 
-use rustix::process::Pid;
+use rustix::{io::Errno, process::Pid};
 
 use crate::error::ScanmemError;
 
@@ -20,11 +21,9 @@ use crate::error::ScanmemError;
 pub(super) fn seize(pid: Pid) -> Result<(), ScanmemError> {
     match request(libc::PTRACE_SEIZE, pid, 0) {
         // A zombie can't be seized: EPERM, though access was checked when attaching.
-        Err(ScanmemError::Ptrace(libc::EPERM)) if is_zombie(pid) => {
-            Err(ScanmemError::ProcessExited)
-        }
-        Err(ScanmemError::Ptrace(libc::EPERM)) => Err(ScanmemError::PermissionDenied),
-        result => result,
+        Err(Errno::PERM) if is_zombie(pid) => Err(ScanmemError::ProcessExited),
+        Err(Errno::PERM) => Err(ScanmemError::PermissionDenied),
+        result => result.map_err(ptrace_error),
     }
 }
 
@@ -43,14 +42,14 @@ fn is_zombie(pid: Pid) -> bool {
 /// Stops a seized tracee (`PTRACE_INTERRUPT`); the stop is reported through [`wait_stop`].
 #[cfg(target_os = "linux")]
 pub(super) fn interrupt(pid: Pid) -> Result<(), ScanmemError> {
-    request(libc::PTRACE_INTERRUPT, pid, 0)
+    request(libc::PTRACE_INTERRUPT, pid, 0).map_err(ptrace_error)
 }
 
 /// Detaches from a stopped tracee, resuming it and delivering `signal` (0 for none): the
 /// signal that stopped it, if one arrived while it was being stopped.
 #[cfg(target_os = "linux")]
 pub(super) fn detach(pid: Pid, signal: i32) -> Result<(), ScanmemError> {
-    request(libc::PTRACE_DETACH, pid, signal)
+    request(libc::PTRACE_DETACH, pid, signal).map_err(ptrace_error)
 }
 
 /// How a tracee reported its stop.
@@ -68,31 +67,42 @@ pub(super) enum Stop {
 /// Waits for the next stop of a seized tracee.
 #[cfg(target_os = "linux")]
 pub(super) fn wait_stop(pid: Pid) -> Result<Stop, ScanmemError> {
-    let mut status = 0;
-    loop {
-        // SAFETY: `status` is a valid, writable c_int for the duration of the call.
-        let ret = unsafe { libc::waitpid(pid.as_raw_pid(), &mut status, libc::__WALL) };
-        if ret != -1 {
-            break;
+    use rustix::process::{WaitOptions, waitpid};
+
+    // `__WALL`: wait for the tracee whether or not it reports to its parent with SIGCHLD.
+    let options = WaitOptions::from_bits_retain(libc::__WALL as u32);
+    let status = loop {
+        match waitpid(Some(pid), options) {
+            Ok(Some((_, status))) => break status,
+            // Only `WNOHANG` returns without a status.
+            Ok(None) => continue,
+            Err(Errno::INTR) => continue,
+            Err(err) => return Err(std::io::Error::from(err).into()),
         }
-        let err = std::io::Error::last_os_error();
-        if err.kind() != std::io::ErrorKind::Interrupted {
-            return Err(err.into());
-        }
-    }
-    if !libc::WIFSTOPPED(status) {
+    };
+    let Some(signal) = status.stopping_signal() else {
         return Ok(Stop::Exited);
-    }
-    if status >> 16 == libc::PTRACE_EVENT_STOP {
+    };
+    if status.as_raw() >> 16 == libc::PTRACE_EVENT_STOP {
         Ok(Stop::Interrupted)
     } else {
-        Ok(Stop::Signal(libc::WSTOPSIG(status)))
+        Ok(Stop::Signal(signal))
+    }
+}
+
+/// The error for a failed request: a vanished tracee is [`ScanmemError::ProcessExited`].
+#[cfg(target_os = "linux")]
+fn ptrace_error(errno: Errno) -> ScanmemError {
+    if errno == Errno::SRCH {
+        ScanmemError::ProcessExited
+    } else {
+        ScanmemError::Ptrace(errno.raw_os_error())
     }
 }
 
 /// Issues a `ptrace(2)` request against `pid` with a null `addr` and the given `data`.
 #[cfg(target_os = "linux")]
-fn request(request: libc::c_uint, pid: Pid, data: i32) -> Result<(), ScanmemError> {
+fn request(request: libc::c_uint, pid: Pid, data: i32) -> Result<(), Errno> {
     // SAFETY: SEIZE, INTERRUPT and DETACH take no `addr`, and `data` as a plain integer
     // (options, or the signal to deliver), never as a pointer (ptrace(2)).
     let ret = unsafe {
@@ -104,31 +114,27 @@ fn request(request: libc::c_uint, pid: Pid, data: i32) -> Result<(), ScanmemErro
         )
     };
     if ret == -1 {
-        let errno = std::io::Error::last_os_error().raw_os_error().unwrap_or(-1);
-        if errno == libc::ESRCH {
-            return Err(ScanmemError::ProcessExited);
-        }
-        return Err(ScanmemError::Ptrace(errno));
+        return Err(Errno::from_io_error(&std::io::Error::last_os_error()).unwrap_or(Errno::IO));
     }
     Ok(())
 }
 
 #[cfg(not(target_os = "linux"))]
 pub(super) fn seize(_pid: Pid) -> Result<(), ScanmemError> {
-    Err(ScanmemError::Ptrace(libc::ENOSYS))
+    Err(ScanmemError::Ptrace(Errno::NOSYS.raw_os_error()))
 }
 
 #[cfg(not(target_os = "linux"))]
 pub(super) fn interrupt(_pid: Pid) -> Result<(), ScanmemError> {
-    Err(ScanmemError::Ptrace(libc::ENOSYS))
+    Err(ScanmemError::Ptrace(Errno::NOSYS.raw_os_error()))
 }
 
 #[cfg(not(target_os = "linux"))]
 pub(super) fn detach(_pid: Pid, _signal: i32) -> Result<(), ScanmemError> {
-    Err(ScanmemError::Ptrace(libc::ENOSYS))
+    Err(ScanmemError::Ptrace(Errno::NOSYS.raw_os_error()))
 }
 
 #[cfg(not(target_os = "linux"))]
 pub(super) fn wait_stop(_pid: Pid) -> Result<Stop, ScanmemError> {
-    Err(ScanmemError::Ptrace(libc::ENOSYS))
+    Err(ScanmemError::Ptrace(Errno::NOSYS.raw_os_error()))
 }
