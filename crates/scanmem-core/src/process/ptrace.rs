@@ -80,13 +80,20 @@ pub(super) fn wait_stop(pid: Pid) -> Result<Stop, ScanmemError> {
             Err(err) => return Err(std::io::Error::from(err).into()),
         }
     };
-    let Some(signal) = status.stopping_signal() else {
-        return Ok(Stop::Exited);
-    };
-    if status.as_raw() >> 16 == libc::PTRACE_EVENT_STOP {
-        Ok(Stop::Interrupted)
+    Ok(stop_of(status.as_raw()))
+}
+
+/// Decodes a raw `waitpid` status of a tracee (wait(2), ptrace(2)): stopped when the low byte
+/// is `0x7f`, with the signal in the next byte and the ptrace event above it.
+#[cfg(target_os = "linux")]
+pub(super) fn stop_of(status: i32) -> Stop {
+    if status & 0xff != 0x7f {
+        return Stop::Exited;
+    }
+    if status >> 16 == libc::PTRACE_EVENT_STOP {
+        Stop::Interrupted
     } else {
-        Ok(Stop::Signal(signal))
+        Stop::Signal((status >> 8) & 0xff)
     }
 }
 

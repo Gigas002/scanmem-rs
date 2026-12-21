@@ -52,6 +52,24 @@ mod ptrace_calls {
     }
 
     #[test]
+    fn wait_statuses_decode_to_stops() {
+        use ptrace::{Stop, stop_of};
+
+        let stopped = |signal: i32, event: i32| 0x7f | (signal << 8) | (event << 16);
+        assert_eq!(
+            stop_of(stopped(libc::SIGSTOP, libc::PTRACE_EVENT_STOP)),
+            Stop::Interrupted
+        );
+        assert_eq!(
+            stop_of(stopped(libc::SIGUSR1, 0)),
+            Stop::Signal(libc::SIGUSR1)
+        );
+        // Exited with status 0, and killed by SIGKILL.
+        assert_eq!(stop_of(0), Stop::Exited);
+        assert_eq!(stop_of(libc::SIGKILL), Stop::Exited);
+    }
+
+    #[test]
     fn errno_values_map_to_errors() {
         assert!(matches!(
             ptrace::ptrace_error(Errno::SRCH),
