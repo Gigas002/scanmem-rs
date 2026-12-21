@@ -16,8 +16,8 @@ onto this repository.
 | `scanmem` | Frontend | The interactive CLI: cli, settings, logger, commands |
 | `gameconqueror` | Frontend | The terminal UI: cli, config, settings, logger, `screens/scanner` (state, keys, view model, view), `widgets/`, `ui/` (the loop over its terminal and clock ports), `app/` (start-up and the real ports) |
 
-What each may depend on, and who owns what: [CRATES.md](CRATES.md). The crates sit at the
-repository root, not in `crates/` (§2).
+What each may depend on, and who owns what: [CRATES.md](CRATES.md). The crates sit in
+`crates/` (§2).
 
 ---
 
@@ -141,11 +141,11 @@ crates/
     src/                #   ui/ (the loop, input), screens/, widgets/
 ```
 
-Names are the project's: an existing `lib<name>` or `<name>-cli` keeps its name, as long as
-the layers stay apart. **This repository** keeps its crates at the root, not in `crates/`:
-§0 lists them. Shared dependency versions live in `[workspace.dependencies]`, the
-workspace's own crates included; crates use `name.workspace = true`. Every crate has
-`[lints] workspace = true`.
+Names are the project's: an existing `lib<name>` or `<name>-cli` keeps its name, as long
+as the layers stay apart. **This repository** keeps its crates in `crates/`, each in the
+folder of its name: §0 lists them. Shared dependency versions live in
+`[workspace.dependencies]`, the workspace's own crates included; crates use
+`name.workspace = true`. Every crate has `[lints] workspace = true`.
 
 ---
 
