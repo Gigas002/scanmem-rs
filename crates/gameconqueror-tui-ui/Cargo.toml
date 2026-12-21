@@ -1,5 +1,5 @@
 [package]
-name = "scanmem-tui-ui"
+name = "gameconqueror-tui-ui"
 version.workspace = true
 edition.workspace = true
 license = "GPL-3.0-or-later"

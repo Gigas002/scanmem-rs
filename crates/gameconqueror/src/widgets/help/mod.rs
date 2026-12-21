@@ -2,11 +2,11 @@
 
 use std::collections::HashSet;
 
+use gameconqueror_tui_ui::atoms::popup;
+use gameconqueror_tui_ui::molecules::table;
 use ratatui::buffer::Buffer;
 use ratatui::layout::{Constraint, Rect};
 use ratatui::widgets::{Block, Borders, Cell, Clear, Row, Widget};
-use scanmem_tui_ui::atoms::popup;
-use scanmem_tui_ui::molecules::table;
 
 use crate::screens::scanner::Focus;
 use crate::screens::scanner::keys::keymap;

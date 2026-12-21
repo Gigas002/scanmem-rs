@@ -20,7 +20,7 @@ flowchart TD
         gameconqueror[gameconqueror]
     end
     subgraph l1 [Design system: no domain logic]
-        scanmem_tui_ui[scanmem-tui-ui]
+        gameconqueror_tui_ui[gameconqueror-tui-ui]
     end
     subgraph l2 [Use cases]
         scanmem_app[scanmem-app]
@@ -34,7 +34,7 @@ flowchart TD
     scanmem --> scanmem_app
     gameconqueror --> scanmem_core
     gameconqueror --> scanmem_app
-    gameconqueror --> scanmem_tui_ui
+    gameconqueror --> gameconqueror_tui_ui
 ```
 
 ## The rules
@@ -44,9 +44,9 @@ flowchart TD
 | ----- | ---------- | -------------- | ----------------------- |
 | `scanmem-core` |  |  |  |
 | `scanmem-app` | `scanmem-core` |  |  |
-| `scanmem-tui-ui` |  |  | `ratatui` |
+| `gameconqueror-tui-ui` |  |  | `ratatui` |
 | `scanmem` | `scanmem-core`, `scanmem-app` |  | `clap`, `tracing-subscriber` |
-| `gameconqueror` | `scanmem-core`, `scanmem-app`, `scanmem-tui-ui` |  | `clap`, `ratatui`, `toml`, `tracing-subscriber` |
+| `gameconqueror` | `scanmem-core`, `scanmem-app`, `gameconqueror-tui-ui` |  | `clap`, `ratatui`, `toml`, `tracing-subscriber` |
 <!-- crates:end -->
 
 - **Depends on**: the workspace crates a crate may use; **Tests also use**: the workspace
@@ -68,7 +68,7 @@ flowchart TD
 | ----- | ----- | ---- | ----- |
 | `scanmem-core` | Domain and its IO | Attaching to a process, its memory maps, scanning and matching values, reading and writing memory, sessions | the terminal, argument parsing |
 | `scanmem-app` | Use cases | What scanmem and gameconqueror compute the same way from what the user typed (today the scan expression), so neither copies the other; each keeps its own words | drawing, argument parsing |
-| `scanmem-tui-ui` | Design system | The terminal's look: `tokens/` (the theme), `atoms/`, `molecules/`, from plain values | domain types; it never depends on a workspace crate |
+| `gameconqueror-tui-ui` | Design system | The terminal's look: `tokens/` (the theme), `atoms/`, `molecules/`, from plain values | domain types; it never depends on a workspace crate |
 | `scanmem` | Frontend | The interactive CLI: cli, settings, logger, commands | scanning logic |
 | `gameconqueror` | Frontend | The terminal UI: cli, config, settings, logger, `screens/scanner` (state, keys, view model, view), `widgets/`, `ui/` (the loop over its terminal and clock ports), `app/` (start-up and the real ports) | scanning logic |
 

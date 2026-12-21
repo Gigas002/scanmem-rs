@@ -1,11 +1,11 @@
 //! The error dialog: pops up whenever a new error status arrives, so a failure is never just a
 //! red line in a busy status bar; any key dismisses it.
 
+use gameconqueror_tui_ui::atoms::popup;
+use gameconqueror_tui_ui::molecules::dialog::Dialog;
+use gameconqueror_tui_ui::tokens::theme::Theme;
 use ratatui::buffer::Buffer;
 use ratatui::layout::Rect;
-use scanmem_tui_ui::atoms::popup;
-use scanmem_tui_ui::molecules::dialog::Dialog;
-use scanmem_tui_ui::tokens::theme::Theme;
 
 use crate::screens::scanner::ScannerScreen;
 

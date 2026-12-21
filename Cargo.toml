@@ -1,5 +1,5 @@
 [workspace]
-members = ["crates/scanmem-core", "crates/scanmem-app", "crates/scanmem-tui-ui", "crates/scanmem", "crates/gameconqueror"]
+members = ["crates/scanmem-core", "crates/scanmem-app", "crates/gameconqueror-tui-ui", "crates/scanmem", "crates/gameconqueror"]
 resolver = "3"
 
 [workspace.package]

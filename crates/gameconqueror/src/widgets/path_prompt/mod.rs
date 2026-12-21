@@ -1,10 +1,10 @@
 //! The path prompt: the file a cheat list is saved to or loaded from, being typed.
 
+use gameconqueror_tui_ui::atoms::popup;
+use gameconqueror_tui_ui::molecules::dialog::Dialog;
 use ratatui::buffer::Buffer;
 use ratatui::layout::Rect;
 use ratatui::style::Style;
-use scanmem_tui_ui::atoms::popup;
-use scanmem_tui_ui::molecules::dialog::Dialog;
 
 use crate::screens::scanner::{PathPromptKind, ScannerScreen};
 

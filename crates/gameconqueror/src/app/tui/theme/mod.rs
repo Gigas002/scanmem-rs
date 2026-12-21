@@ -8,9 +8,9 @@ use std::io::IsTerminal;
 #[cfg(feature = "config")]
 use std::str::FromStr;
 
+pub(crate) use gameconqueror_tui_ui::tokens::theme::Theme;
 #[cfg(feature = "config")]
 use ratatui::style::{Color, Style};
-pub(crate) use scanmem_tui_ui::tokens::theme::Theme;
 use thiserror::Error;
 
 #[cfg(feature = "config")]

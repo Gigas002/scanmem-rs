@@ -1,11 +1,11 @@
 //! The status bar: the focused panel, whether a process is attached, a running scan's
 //! progress, the global hints and the last message.
 
+use gameconqueror_tui_ui::molecules::status_bar;
+use gameconqueror_tui_ui::tokens::theme::Theme;
 use ratatui::buffer::Buffer;
 use ratatui::layout::Rect;
 use ratatui::widgets::Widget;
-use scanmem_tui_ui::molecules::status_bar;
-use scanmem_tui_ui::tokens::theme::Theme;
 
 use crate::screens::scanner::{ScannerScreen, StatusLevel};
 
