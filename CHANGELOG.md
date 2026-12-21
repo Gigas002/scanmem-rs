@@ -9,6 +9,8 @@ All notable changes to this project will be documented in this file.
 - The crates moved into `crates/`, each in the folder of its name.
 - **Breaking**: `libscanmem` is now `scanmem-core` (Rust path `scanmem_core`);
   depend on `scanmem-core` instead.
+- **Breaking**: `scanmem-tui-ui` is now `gameconqueror-tui-ui` (Rust path
+  `gameconqueror_tui_ui`).
 - Tags no longer publish to crates.io for now: a release is on GitHub only.
 
 ## [0.2.0] - 2026-12-08
