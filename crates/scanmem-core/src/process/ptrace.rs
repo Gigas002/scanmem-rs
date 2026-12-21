@@ -92,7 +92,7 @@ pub(super) fn wait_stop(pid: Pid) -> Result<Stop, ScanmemError> {
 
 /// The error for a failed request: a vanished tracee is [`ScanmemError::ProcessExited`].
 #[cfg(target_os = "linux")]
-fn ptrace_error(errno: Errno) -> ScanmemError {
+pub(super) fn ptrace_error(errno: Errno) -> ScanmemError {
     if errno == Errno::SRCH {
         ScanmemError::ProcessExited
     } else {
