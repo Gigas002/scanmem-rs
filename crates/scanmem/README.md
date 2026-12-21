@@ -5,7 +5,7 @@ The `scanmem` binary: an interactive command line (or a script on stdin) over
 the [README](../../README.md).
 
 May depend on: `scanmem-core`, `scanmem-app`; restricted libraries: `clap`,
-`tracing-subscriber` ([docs/CRATES.md](../../docs/CRATES.md)).
+`tracing-subscriber` ([crates/README.md](../README.md)).
 
 | Module | What |
 | ------ | ---- |

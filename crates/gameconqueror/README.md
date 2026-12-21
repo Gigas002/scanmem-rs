@@ -6,7 +6,7 @@ want in a cheat list (feature `cheat-list`) and edit memory in a hex view (featu
 `hex-view`). How to use it is in [docs/gameconqueror.md](../../docs/gameconqueror.md).
 
 May depend on: `scanmem-core`, `scanmem-app`, `scanmem-tui-ui`; restricted libraries:
-`clap`, `ratatui`, `toml`, `tracing-subscriber` ([docs/CRATES.md](../../docs/CRATES.md)).
+`clap`, `ratatui`, `toml`, `tracing-subscriber` ([crates/README.md](../README.md)).
 
 | Module | What |
 | ------ | ---- |

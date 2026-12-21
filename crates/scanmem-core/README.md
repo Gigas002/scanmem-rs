@@ -6,7 +6,7 @@ matches scan after scan, and reading and writing its memory. Both frontends (`sc
 `gameconqueror`) drive it through a `Session`.
 
 May depend on: no workspace crate; no restricted library
-([docs/CRATES.md](../../docs/CRATES.md)).
+([crates/README.md](../README.md)).
 
 | Module | What |
 | ------ | ---- |

@@ -6,7 +6,7 @@ keeps its own words (scanmem's command grammar, gameconqueror's panels and `conf
 and its own messages for the errors returned here.
 
 May depend on: `scanmem-core`; no restricted library
-([docs/CRATES.md](../../docs/CRATES.md)).
+([crates/README.md](../README.md)).
 
 | Module | What |
 | ------ | ---- |

@@ -46,7 +46,7 @@ numbers where one is expected.
 | gameconqueror | `widgets/` | The panels (processes, scan, matches, cheats, hex), the status bar, the overlays |
 | gameconqueror | `app/` | Start-up: the terminal, the theme, the real ports |
 
-**Crate rules**: [CRATES.md](CRATES.md) as agreed; no change.
+**Crate rules**: [CRATES.md](../crates/README.md) as agreed; no change.
 
 ## Risks and unknowns
 

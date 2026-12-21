@@ -4,7 +4,7 @@ gameconqueror's terminal design system: how things look, from plain values (stri
 numbers, styles), never from scanmem-core's types. gameconqueror's widgets build on it.
 
 May depend on: no workspace crate; restricted libraries: `ratatui`
-([docs/CRATES.md](../../docs/CRATES.md)).
+([crates/README.md](../README.md)).
 
 | Module | What |
 | ------ | ---- |
