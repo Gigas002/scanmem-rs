@@ -223,3 +223,13 @@ moved from `docs/CRATES.md` to `crates/README.md`, where the template keeps them
 rules are what that README says, so one file holds them. **Alternatives**: keep
 `docs/CRATES.md` and add a short `crates/README.md` pointing to it (two files to keep in
 step).
+
+## 2026-12-22 `gameconqueror-tui-ui`
+
+**Decision** (the user): the terminal design system is `gameconqueror-tui-ui` (folder
+`crates/gameconqueror-tui-ui`, Rust path `gameconqueror_tui_ui`), renamed from
+`scanmem-tui-ui`. **Why**: it is gameconqueror's design system and only gameconqueror uses
+it; the name says whose look it is, as the other crates' names say what they serve.
+**Alternatives**: keeping `scanmem-tui-ui` (reads as the `scanmem` command's UI, which has
+none).
+
