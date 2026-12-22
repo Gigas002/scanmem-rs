@@ -5,13 +5,13 @@
 use std::cell::Cell;
 use std::collections::HashSet;
 
+use gameconqueror_tui_ui::molecules::{panel, table};
+use gameconqueror_tui_ui::tokens::theme::Theme;
 use ratatui::buffer::Buffer;
 use ratatui::layout::{Constraint, Rect};
 use ratatui::style::Style;
 use ratatui::widgets::{Cell as TableCell, Row, StatefulWidget, TableState};
 use scanmem_core::session::MatchView;
-use scanmem_tui_ui::molecules::{panel, table};
-use scanmem_tui_ui::tokens::theme::Theme;
 
 use crate::screens::scanner::{MatchSortColumn, ScannerScreen};
 

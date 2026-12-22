@@ -1,10 +1,10 @@
 //! Draws the scanner screen's view model: the panels (as a grid, or the focused one full
 //! screen), the status bar, then the path prompt, the help and the error dialog over them.
 
+use gameconqueror_tui_ui::tokens::theme::Theme;
 use ratatui::Frame;
 use ratatui::buffer::Buffer;
 use ratatui::layout::{Constraint, Layout, Rect};
-use scanmem_tui_ui::tokens::theme::Theme;
 
 use super::Focus;
 use super::view_model::ScannerVm;

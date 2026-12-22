@@ -10,8 +10,8 @@
 //! expected value as `argv[1]` (bare hex, no `0x` prefix) to wait for that exact value instead
 //! and ignore intermediate writes.
 
-// The workspace denies unsafe code; a test target needs two calls without a safe form:
-// `prctl` to let any tracer attach, and a volatile read of the value a tracer rewrites.
+// The workspace denies unsafe code; a test target needs a volatile read of the value a
+// tracer rewrites, which has no safe form.
 #![allow(unsafe_code)]
 
 use std::io::Write;
@@ -26,10 +26,7 @@ const INITIAL: u32 = 0xdead_beef;
 /// `CAP_SYS_PTRACE`. Has no effect without Yama.
 fn allow_any_tracer() {
     #[cfg(target_os = "linux")]
-    // SAFETY: PR_SET_PTRACER takes plain integer arguments; nothing is read or written.
-    unsafe {
-        libc::prctl(libc::PR_SET_PTRACER, libc::PR_SET_PTRACER_ANY, 0, 0, 0);
-    }
+    let _ = rustix::process::set_ptracer(rustix::process::PTracer::Any);
 }
 const TIMEOUT: Duration = Duration::from_secs(10);
 

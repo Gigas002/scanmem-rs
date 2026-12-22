@@ -2,13 +2,13 @@
 //! cursor byte highlighted in both; typing hex digits edits it (`screens/scanner/keys` owns
 //! the bindings).
 
+use gameconqueror_tui_ui::molecules::{panel, table};
+use gameconqueror_tui_ui::tokens::theme::Theme;
 use ratatui::buffer::Buffer;
 use ratatui::layout::{Constraint, Rect};
 use ratatui::style::Style;
 use ratatui::text::{Line, Span};
 use ratatui::widgets::{Cell, Row, Widget};
-use scanmem_tui_ui::molecules::{panel, table};
-use scanmem_tui_ui::tokens::theme::Theme;
 
 use crate::screens::scanner::{HEX_BYTES_PER_ROW, ScannerScreen};
 

@@ -4,13 +4,13 @@
 use std::io::{self, Stdout};
 use std::time::Duration;
 
+use gameconqueror_tui_ui::tokens::theme::Theme;
 use ratatui::backend::CrosstermBackend;
 use ratatui::crossterm::event::{self, Event, KeyEvent};
 use ratatui::crossterm::execute;
 use ratatui::crossterm::terminal::{
     EnterAlternateScreen, LeaveAlternateScreen, disable_raw_mode, enable_raw_mode,
 };
-use scanmem_tui_ui::tokens::theme::Theme;
 
 use crate::screens::scanner::view_model::ScannerVm;
 use crate::screens::scanner::{ScannerScreen, view};

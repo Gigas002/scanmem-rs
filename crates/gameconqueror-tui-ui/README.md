@@ -1,4 +1,4 @@
-# scanmem-tui-ui
+# gameconqueror-tui-ui
 
 gameconqueror's terminal design system: how things look, from plain values (strings,
 numbers, styles), never from scanmem-core's types. gameconqueror's widgets build on it.

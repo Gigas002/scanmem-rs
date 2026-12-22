@@ -1,11 +1,11 @@
 //! Process Picker: lists running processes as a selectable, filterable table; `Enter` attaches
 //! to the selected one (`screens/scanner/keys` owns the bindings).
 
+use gameconqueror_tui_ui::molecules::{panel, table};
+use gameconqueror_tui_ui::tokens::theme::Theme;
 use ratatui::buffer::Buffer;
 use ratatui::layout::{Constraint, Rect};
 use ratatui::widgets::{Cell, Row, StatefulWidget, TableState};
-use scanmem_tui_ui::molecules::{panel, table};
-use scanmem_tui_ui::tokens::theme::Theme;
 
 use crate::screens::scanner::{ProcessEntry, ScannerScreen};
 
