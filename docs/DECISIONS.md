@@ -258,3 +258,17 @@ versions; the manifests change for a new major. **Alternatives**: full `x.y.z`
 requirements (every update edits the manifests). **Cost**: the manifests no longer state
 the lowest version the code works with; a minimal-versions resolution could pick a release
 without an API the code uses.
+
+## 2026-12-22 The test target polls an atomic
+
+**Decision** (the user asked for every `unsafe` block that has a safe form without losing
+speed to go): `bin/fake_target.rs` keeps its value in an `AtomicU32` and polls it with a
+relaxed load, instead of a `u32` read through `ptr::read_volatile`. The crate needs no
+`allow(unsafe_code)` for it. **Why**: an atomic load is a real memory read on every
+iteration, just as the volatile read was, so a value the harness writes through
+`/proc/<pid>/mem` is still seen; it needs no `unsafe`. **Alternatives**: keeping the
+volatile read. **Cost**: none measurable; the value still lives on the stack, at the
+address the target prints.
+The `ptrace(2)` requests stay `unsafe`: `nix::sys::ptrace` has safe forms, but its
+`detach` takes a `nix::sys::signal::Signal`, which has no real-time signals, so a tracee
+stopped by one would lose it on detach.
