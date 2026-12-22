@@ -13,6 +13,8 @@ All notable changes to this project will be documented in this file.
   `gameconqueror_tui_ui`).
 - `waitpid`, `prctl`, errno values and `O_NOFOLLOW` go through `rustix` instead of
   `libc` (two `unsafe` blocks fewer); `libc` is left for `ptrace` only.
+- The test target `fake_target` reads its value through an atomic instead of a
+  volatile read: no `unsafe` left outside `ptrace`.
 - Tags no longer publish to crates.io for now: a release is on GitHub only.
 
 ## [0.2.0] - 2026-12-08
