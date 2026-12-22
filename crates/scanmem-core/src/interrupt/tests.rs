@@ -76,10 +76,7 @@ fn sigint_sets_a_registered_flag() {
 
     // Handled on this thread before `raise` returns. Only one: a second SIGINT while the flag
     // is set would end the test process, as designed.
-    // SAFETY: raise(3) only delivers a signal to the calling thread.
-    #[allow(unsafe_code)]
-    let raised = unsafe { libc::raise(libc::SIGINT) };
-    assert_eq!(raised, 0);
+    signal_hook::low_level::raise(signal_hook::consts::SIGINT).expect("raise failed");
 
     assert!(flag.requested());
 }

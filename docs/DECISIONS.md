@@ -259,6 +259,15 @@ requirements (every update edits the manifests). **Cost**: the manifests no long
 the lowest version the code works with; a minimal-versions resolution could pick a release
 without an API the code uses.
 
+## 2026-12-22 The signal test raises through signal-hook
+
+**Decision** (the user): the SIGINT test raises its signal with
+`signal_hook::low_level::raise` instead of `libc::raise`. **Why**: the same thread-directed
+`raise(3)` behind a safe function, from a crate `scanmem-core` already depends on for the
+`signals` feature; one `unsafe` block fewer, and `libc` is left for `ptrace(2)` alone.
+**Alternatives**: rustix's signal call (targets the whole process, which a multi-threaded
+test runner may hand to another thread). **Cost**: none.
+
 ## 2026-12-22 The test target polls an atomic
 
 **Decision** (the user asked for every `unsafe` block that has a safe form without losing
