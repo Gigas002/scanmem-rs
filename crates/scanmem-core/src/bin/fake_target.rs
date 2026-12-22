@@ -10,12 +10,8 @@
 //! expected value as `argv[1]` (bare hex, no `0x` prefix) to wait for that exact value instead
 //! and ignore intermediate writes.
 
-// The workspace denies unsafe code; a test target needs a volatile read of the value a
-// tracer rewrites, which has no safe form.
-#![allow(unsafe_code)]
-
 use std::io::Write;
-use std::ptr;
+use std::sync::atomic::{AtomicU32, Ordering};
 use std::time::{Duration, Instant};
 
 const INITIAL: u32 = 0xdead_beef;
@@ -32,8 +28,10 @@ const TIMEOUT: Duration = Duration::from_secs(10);
 
 fn main() {
     allow_any_tracer();
-    let mut value: u32 = INITIAL;
-    let address = ptr::addr_of!(value) as usize;
+    // An atomic, so each load reads memory rather than a value the optimizer kept in a
+    // register: a harness process may rewrite this address via `/proc/<pid>/mem` at any time.
+    let value = AtomicU32::new(INITIAL);
+    let address = value.as_ptr() as usize;
     println!("{address}");
     std::io::stdout().flush().ok();
 
@@ -41,13 +39,9 @@ fn main() {
         .nth(1)
         .map(|arg| u32::from_str_radix(&arg, 16).expect("argv[1] must be a bare-hex u32"));
 
-    let ptr = ptr::addr_of_mut!(value);
     let deadline = Instant::now() + TIMEOUT;
     loop {
-        // SAFETY: `ptr` stays valid for the whole function; a volatile read forces an actual
-        // memory access instead of an optimizer-cached register value, since a harness process
-        // may rewrite this address via `/proc/<pid>/mem` at any time.
-        let current = unsafe { ptr::read_volatile(ptr) };
+        let current = value.load(Ordering::Relaxed);
         let observed = match expected {
             Some(expected) => current == expected,
             None => current != INITIAL,
