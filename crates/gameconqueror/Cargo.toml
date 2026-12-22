@@ -12,12 +12,11 @@ workspace = true
 
 [dependencies]
 clap = { version = "4", features = ["derive"] }
-libc = "0.2"
-scanmem-core = { path = "../scanmem-core", version = "0.2.1" }
-scanmem-app = { path = "../scanmem-app", version = "0.2.1" }
+scanmem-core = { path = "../scanmem-core", version = "0.2" }
+scanmem-app = { path = "../scanmem-app", version = "0.2" }
 ratatui = { version = "0.30", optional = true }
-gameconqueror-tui-ui = { path = "../gameconqueror-tui-ui", version = "0.2.1", optional = true }
-rustix = { version = "1", features = ["process"] }
+gameconqueror-tui-ui = { path = "../gameconqueror-tui-ui", version = "0.2", optional = true }
+rustix = { version = "1", features = ["fs", "process"] }
 serde = { version = "1", features = ["derive"], optional = true }
 thiserror = { workspace = true }
 toml = { version = "1", optional = true }

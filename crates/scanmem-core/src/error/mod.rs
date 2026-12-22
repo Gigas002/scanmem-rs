@@ -39,7 +39,7 @@ pub enum ScanmemError {
 impl From<std::io::Error> for ScanmemError {
     /// `ESRCH` from a `/proc` file or `waitpid` means the process is gone (or a zombie).
     fn from(err: std::io::Error) -> Self {
-        if err.raw_os_error() == Some(libc::ESRCH) {
+        if err.raw_os_error() == Some(rustix::io::Errno::SRCH.raw_os_error()) {
             Self::ProcessExited
         } else {
             Self::Io(err)

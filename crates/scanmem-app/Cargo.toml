@@ -12,5 +12,5 @@ readme = "README.md"
 workspace = true
 
 [dependencies]
-scanmem-core = { path = "../scanmem-core", version = "0.2.1" }
+scanmem-core = { path = "../scanmem-core", version = "0.2" }
 thiserror = { workspace = true }

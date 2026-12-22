@@ -71,6 +71,8 @@ the places that need it allow it with their safety argument: libscanmem's `ptrac
 crate follows; `forbid` cannot be lifted where the platform needs it, and those calls have
 no safe form in std or rustix. **Alternatives**: no workspace lint for unsafe code (nothing
 stops it spreading).
+(Since 2026-12-22 `waitpid(2)` and `prctl` go through rustix: see "rustix over libc where it
+can" below.)
 
 ### `scanmem-app` holds the scan expression; the words stay in each frontend
 
@@ -233,3 +235,26 @@ it; the name says whose look it is, as the other crates' names say what they ser
 **Alternatives**: keeping `scanmem-tui-ui` (reads as the `scanmem` command's UI, which has
 none).
 
+## 2026-12-22 rustix over libc where it can
+
+**Decision** (the user): system calls go through `rustix` wherever it has them: `waitpid(2)`
+(with `__WALL` as an externally defined flag), the test target's `PR_SET_PTRACER`
+(`set_ptracer`), errno values (`Errno`), and gameconqueror's `O_NOFOLLOW` (`OFlags`).
+`libc` stays in `scanmem-core` only for what rustix doesn't have: `ptrace(2)` with its
+request constants, `__WALL` and `PTRACE_EVENT_STOP`, and one test's `raise(3)` (rustix's
+safe signal call targets the whole process, which a multi-threaded test runner may hand to
+another thread). gameconqueror no longer depends on `libc`. **Why**: safe, typed calls; two
+`unsafe` blocks fewer (`waitpid`, `prctl`). **Alternatives**: keeping `libc` everywhere
+(more `unsafe`, raw integers for flags and errors).
+
+
+## 2026-12-22 Requirements name the major only
+
+**Decision** (the user): dependency requirements in the `Cargo.toml` files name the major
+only: `"1.2.3"` and `"1.2"` become `"1"`; before 1.0 the minor (`"0.32"`); `0.0.z`
+requirements and those with an operator (`=`, `~`, ranges) are unchanged. **Why**: the
+user's choice: an update within a major changes only `Cargo.lock`, which keeps the exact
+versions; the manifests change for a new major. **Alternatives**: full `x.y.z`
+requirements (every update edits the manifests). **Cost**: the manifests no longer state
+the lowest version the code works with; a minimal-versions resolution could pick a release
+without an API the code uses.
